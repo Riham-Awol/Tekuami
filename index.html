@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Addis Fun Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful friend-group energy, but every place is real and researched
+   IDEA: an outing ticket you fill in, then a day plan like a local city guide
+   PICTURE: the planner itself under a sunny Addis skyline band; a big dice button for "we don't know"
+   COLOUR+TYPE: Meskel-daisy yellow, coffee-black ink, red accent; Unbounded + Inter + Noto Sans Ethiopic
+   LAYOUT: hero band, form card overlapping it, plan timeline, then browse-all tabs */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#16110d);--ink:light-dark(#1b1410,#f8efe2);--sun:light-dark(#ffcf3f,#3a2c0c);--sunink:light-dark(#1b1410,#ffcf3f);--card:light-dark(#ffffff,#221a14);--line:light-dark(#eadfcc,#3a2f25);--mute:light-dark(#6b5d50,#b9a994);--red:light-dark(#c92a22,#ff6b5e);--chip:light-dark(#fff3cf,#2c2218);--ok:light-dark(#dff3e3,#1f3a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+a{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sun);color:var(--sunink);position:relative;padding:28px 0 120px;overflow:hidden}
+.hero h1{font-size:clamp(30px,5vw,50px);font-weight:800}
+.hero .am{font-family:"Noto Sans Ethiopic",sans-serif;font-weight:800;font-size:clamp(18px,2.6vw,24px);display:block;margin-bottom:6px}
+.hero p{max-width:62ch;margin:12px 0 0;font-size:17px}
+.sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
+.fast{display:none;margin-top:14px;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;max-width:62ch;font-size:15px}
+.fast.on{display:block}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <span class="am">ዛሬ ምን እንስራ?</span>
+    <h1>What should we do in Addis?</h1>
+    <p>Real places, researched: restaurants, lounges, go-karts, pools, parks, museums, hotels and this month's events. Fill it in, or just hit the dice if nobody can decide.</p>
+    <div class="fast" id="fastNote"></div>
+  </div>
+  <svg class="sky" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#1d3b25"/></linearGradient></defs>
+    <circle cx="1040" cy="58" r="34" fill="#fff4c2" opacity=".9"/>
+    <path d="M0 95 C150 50 260 70 380 60 S620 30 760 62 1000 40 1200 70 V150 H0Z" fill="url(#hill)" opacity=".55"/>
+    <g fill="#1b1410" opacity=".85">
+      <rect x="90" y="88" width="34" height="62"/><rect x="130" y="70" width="26" height="80"/><rect x="162" y="96" width="40" height="54"/>
+      <rect x="300" y="60" width="22" height="90"/><rect x="326" y="80" width="38" height="70"/><path d="M372 150V78l18-14 18 14v72z"/>
+      <rect x="520" y="74" width="30" height="76"/><rect x="556" y="52" width="24" height="98"/><rect x="586" y="90" width="44" height="60"/>
+      <rect x="760" y="84" width="36" height="66"/><rect x="802" y="64" width="28" height="86"/><path d="M842 150v-60h40v60z"/>
+      <rect x="960" y="92" width="50" height="58"/><rect x="1016" y="76" width="26" height="74"/><rect x="1100" y="88" width="40" height="62"/>
+    </g>
+    <path d="M0 132 H1200 V150 H0Z" fill="#c92a22"/>
+  </svg>
+</header>
+
+<style>
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-top:-96px;position:relative;box-shadow:0 20px 50px -30px rgba(40,20,0,.45);padding:clamp(18px,3vw,34px)}
+.dice{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--chip);border-radius:18px;padding:16px 18px;margin-bottom:26px}
+.dice p{margin:0;flex:1 1 240px}
+.dice b{font-family:Unbounded,sans-serif;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.full{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0}
+legend,.lab{font-weight:600;margin-bottom:8px;display:block}
+.hint{color:var(--mute);font-size:14px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;background:var(--chip);border:1.5px solid transparent;font-size:15px;cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--ink);color:var(--bg)}
+.chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+select,input[type=number],input[type=search]{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 140px}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.val{font-family:Unbounded,sans-serif;font-weight:600;white-space:nowrap}
+.stay{display:none;margin-top:12px}.stay.on{display:block}
+.go{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.btn{min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:Unbounded,sans-serif;font-weight:600;font-size:16px;cursor:pointer}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-family:Inter,sans-serif}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+<form class="ticket" id="f" autocomplete="off">
+  <div class="dice">
+    <p><b>Nobody knows what to do?</b><br><span class="hint">It picks a whole day for you from real places near your start point. Shuffle as many times as you like.</span></p>
+    <button class="btn ink" type="button" id="diceBtn">Roll the dice</button>
+  </div>
+  <div class="grid">
+    <fieldset>
+      <legend>Who's going?</legend>
+      <div class="row">
+        <label><span class="hint">People</span><input type="number" id="people" min="1" max="60" value="5"></label>
+        <label><span class="hint">Occasion</span>
+          <select id="occasion"><option>Friends hangout</option><option>Birthday</option><option>Date</option><option>Family day</option><option>Solo day out</option><option>Work team outing</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>When?</legend>
+      <div class="row">
+        <label><span class="hint">Day</span><select id="day"><option value="0">Today</option><option value="1">Tomorrow</option><option value="sat">This Saturday</option><option value="sun">This Sunday</option></select></label>
+        <label><span class="hint">Time</span><select id="time"><option>Full day</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Late night</option></select></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Starting from</legend>
+      <select id="area"></select>
+      <label class="lab" style="margin-top:14px">Max distance <span class="val" id="kmv">8 km</span></label>
+      <input type="range" id="km" min="2" max="30" value="8">
+    </fieldset>
+    <fieldset>
+      <legend>Budget per person</legend>
+      <div class="val" style="font-size:26px" id="budv"></div>
+      <input type="range" id="budget" min="1" max="4" step="1" value="2">
+      <span class="hint">For food, drinks and activities. Hotels are separate.</span>
+    </fieldset>
+
+    <fieldset class="full">
+      <legend>Fasting? <span class="hint">(ጾም)</span></legend>
+      <div class="chips">
+        <label><input type="radio" name="fasting" value="fast"><span>Fasting only</span></label>
+        <label><input type="radio" name="fasting" value="none" checked><span>Non-fasting</span></label>
+        <label><input type="radio" name="fasting" value="mixed"><span>Mixed — need both</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="full">
+      <legend>Food you're in the mood for <span class="hint">leave empty for anything</span></legend>
+      <div class="chips" id="cuisine"></div>
+    </fieldset>
+
+    <fieldset class="full">
+      <legend>Drinks</legend>
+      <div class="chips">
+        <label><input type="radio" name="drinks" value="no" checked><span>No alcohol</span></label>
+        <label><input type="radio" name="drinks" value="coffee"><span>Coffee &amp; juice spots</span></label>
+        <label><input type="radio" name="drinks" value="some"><span>Some drinks</span></label>
+        <label><input type="radio" name="drinks" value="night"><span>Full night out</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="full">
+      <legend>Activities <span class="hint">leave empty for a mix</span></legend>
+      <div class="chips" id="acts"></div>
+    </fieldset>
+
+    <fieldset class="full">
+      <legend>Extras</legend>
+      <div class="chips">
+        <label><input type="checkbox" id="kids"><span>Kids coming</span></label>
+        <label><input type="checkbox" id="stayck"><span>Stay the night</span></label>
+      </div>
+      <div class="stay" id="stay"><label><span class="hint">Hotel level</span>
+        <select id="hotel"><option value="1">Budget-friendly</option><option value="2" selected>Mid-range</option><option value="3">Upscale</option><option value="4">Luxury</option><option value="5">Fun / adventure stay</option></select></label></div>
+    </fieldset>
+  </div>
+  <div class="go">
+    <button class="btn" id="goBtn" type="submit">Plan our day</button>
+    <span class="hint" id="status" role="status"></span>
+  </div>
+</form>
+</main>
+
+<style>
+.out{padding:40px 0 10px}
+.out h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:6px}
+.sum{color:var(--mute);max-width:70ch;margin:0 0 22px}
+.tl{list-style:none;padding:0;margin:0 0 20px 8px;border-left:3px solid var(--sun)}
+.tl li{position:relative;padding:0 0 22px 22px}
+.tl li::before{content:"";position:absolute;left:-10px;top:5px;width:17px;height:17px;border-radius:50%;background:var(--red);border:3px solid var(--bg)}
+.tl .t{font-family:Unbounded,sans-serif;font-weight:600;white-space:nowrap;display:block;margin-bottom:6px}
+.sec{margin:30px 0 12px;font-size:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.tl .card{max-width:620px}
+.card h3{font-size:17px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.tag.g{background:var(--ok)}
+.card p{margin:0;font-size:15px}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:4px;font-size:15px;font-weight:600}
+.links a{text-decoration:none}.links a:hover{text-decoration:underline}
+.note{background:var(--chip);border-radius:14px;padding:12px 16px;margin:14px 0;font-size:15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.msg{white-space:pre-wrap;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;display:none}
+.msg.on{display:block}
+</style>
+<section class="wrap out" id="out" aria-live="polite"></section>
+
+<style>
+.browse{padding:30px 0 20px}
+.browse h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tabs button{flex:none;min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ev{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ev li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.ev .d{font-family:Unbounded,sans-serif;font-weight:600;font-size:14px}
+@media(max-width:520px){.ev li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap browse">
+  <h2>Happening soon in Addis</h2>
+  <ul class="ev" id="events"></ul>
+  <h3 class="sec">Every week</h3>
+  <ul class="ev" id="weekly"></ul>
+</section>
+
+<section class="wrap browse">
+  <h2>Browse every place</h2>
+  <div class="tabs" id="tabs"></div>
+  <input type="search" id="q" placeholder="Search a name, area or thing to do" aria-label="Search places" style="margin-bottom:14px">
+  <div class="cards" id="all"></div>
+</section>
+
+<footer class="wrap" style="padding:20px max(4vw,16px) 40px;color:var(--mute);font-size:13px">
+  <p>Researched December 2026 from TripAdvisor, Lonely Planet, Wanderlog, hotel sites, Addis Fortune, The Reporter, The Rio Times events guide, LinkUp Addis and TikTok posts. Prices from posts and listings change fast, so check before you go. "Watch on TikTok" opens a TikTok search for that place.</p>
+  <p>Distances are straight-line estimates from your start area, plus about a third for roads.</p>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AREAS={"Bole (airport side)":[8.988,38.795],"Bole Medhanialem":[8.995,38.788],"Wollo Sefer":[8.997,38.776],"Kazanchis":[9.018,38.767],"Meskel Square":[9.010,38.761],"Piassa":[9.035,38.752],"Arat Kilo / 4 Kilo":[9.033,38.762],"6 Kilo":[9.045,38.761],"Mexico":[9.010,38.745],"Sarbet":[8.997,38.735],"Old Airport":[8.985,38.727],"Mekanisa":[8.978,38.725],"Lafto / Bisrate Gabriel":[8.982,38.722],"Gotera / Kera":[8.989,38.755],"Megenagna":[9.020,38.801],"Gerji":[8.997,38.815],"CMC":[9.020,38.840],"Summit":[9.003,38.860],"Ayat":[9.030,38.880],"Lebu":[8.952,38.720],"Jemo":[8.957,38.705],"Saris":[8.950,38.760],"Kality":[8.905,38.770],"Merkato":[9.032,38.737],"Gulele / Shiro Meda":[9.065,38.755]};
+const XTRA={"Entoto":[9.085,38.765]};
+const PT=a=>AREAS[a]||XTRA[a]||null;
+
+/* [name, cat, tags, area|null, tier 1-4, fasting(true/false/null), alcohol, why, price, src] */
+const P=[
+["Yod Abyssinia Cultural Restaurant","eat",["ethiopian","show","music"],"Bole (airport side)",2,true,true,"Big cultural dinner with live music and dances from across Ethiopia. Over 40 fasting and non-fasting dishes.","Mid-range","https://shebamiles.ethiopianairlines.com/partner/dining/yod-abyssinia-traditional-restaurant"],
+["2000 Habesha Cultural Restaurant","eat",["ethiopian","show","music"],"Bole Medhanialem",2,true,true,"Low wooden seats, only Ethiopian food, and live singers and dancers from 8pm every night. Come for dinner, not lunch.","Mid-range","https://www.lonelyplanet.com/pois/1554427"],
+["Kategna Restaurant","eat",["ethiopian"],"Bole Medhanialem",2,true,true,"Popular modern Ethiopian spot, good for a group sharing big platters.","Mid-range","https://www.tripadvisor.com.au/Restaurants-g293791-Addis_Ababa.html"],
+["Totot Traditional Restaurant","eat",["ethiopian"],null,2,true,true,"Traditional food and tej (honey wine) if anyone wants to try it.","Mid-range","https://selamta.ethiopianairlines.com/?p=1682"],
+["Lucy Lounge & Restaurant","eat",["ethiopian","museum"],"6 Kilo",2,true,true,"Easy lunch right by the National Museum, so you can pair it with seeing Lucy.","Mid-range","https://www.tripadvisor.in/Restaurants-g293791-Addis_Ababa.html"],
+["Top View Restaurant","eat",["ethiopian","international","view","kids"],"Megenagna",2,true,true,"Hillside restaurant with city views, Ethiopian and international food, and an outdoor playground for kids.","Mid-range","https://wanderlog.com/place/details/1174084"],
+["Marcus Addis Restaurant & Sky Bar","eat",["international","ethiopian","view","rooftop"],"Bole Medhanialem",3,null,true,"Rooftop at the Capital Hotel with skyline views, grills and cocktails. Great for a birthday or a date.","Pricier","https://wanderlog.com/place/details/8948391"],
+["Castelli Restaurant","eat",["italian"],"Piassa",4,false,true,"Addis's famous old-school Italian, open since the 1950s. Pasta and steaks, but no pizza.","Splurge","https://shebamiles.ethiopianairlines.com/partner/dining/ristorante-castelli"],
+["Gusto Restaurant","eat",["italian"],"Piassa",4,false,true,"Upscale Italian on the 3rd floor of Tracon Tower, Churchill Road.","Splurge","https://allaboutethio.com/trestaurants.html"],
+["Grani di Pepe","eat",["italian","pizza"],"Kazanchis",3,false,true,"Italian place near the Abware / 22 area, open noon to 11pm.","Pricier","https://allaboutethio.com/trestaurants.html"],
+["Villaverde Addis Ababa","eat",["italian","pizza"],null,2,false,true,"Well-rated Italian and pizza spot.","Mid-range","https://www.tripadvisor.de/Restaurants-g293791-Addis_Ababa.html"],
+["TinyTalian","eat",["italian","pizza"],null,2,false,true,"Small Italian place with very high reviews.","Mid-range","https://www.tripadvisor.co.uk/Restaurants-g293791-Addis_Ababa.html"],
+["Sichuan Restaurant","eat",["chinese"],null,2,true,true,"Spicy Sichuan Chinese with good reviews. Ask for the tofu and vegetable dishes if you're fasting.","Mid-range","https://www.tripadvisor.co.uk/Restaurants-g293791-Addis_Ababa.html"],
+["OM Indian Bistro","eat",["indian"],null,2,true,true,"Highly rated Indian. Lots of veg dishes, so it works for fasting days.","Mid-range","https://www.tripadvisor.co.uk/Restaurants-g293791-Addis_Ababa.html"],
+["Bait Al Mandi","eat",["arabic"],null,2,false,false,"Lebanese and Arabian mandi. Big shared trays are good for groups.","Mid-range","https://www.tripadvisor.co.uk/Restaurants-g293791-Addis_Ababa.html"],
+["Hotto","eat",["japanese"],null,4,false,true,"Top-rated sushi in town. Pricey, so save it for a treat.","Splurge","https://www.tripadvisor.co.uk/Restaurants-g293791-Addis_Ababa.html"],
+["Sishu","eat",["burgers"],null,2,false,true,"Much-loved burger joint. Embwa Creamery ice cream is right next door.","Mid-range","https://www.theknot.com/us/emma-anderson-and-yoseph-wondwossen-gebreegziabher-may-2024/things-to-do"],
+["Cravings Restaurant & Bar","eat",["burgers","international"],null,2,false,true,"Fast food and international comfort food.","Mid-range","https://www.tripadvisor.co.uk/Restaurants-g293791-Addis_Ababa.html"],
+["Bee's Kitchen","eat",["international","cafe"],"Bole Medhanialem",2,null,false,"New comfort-food spot that opened late 2025 and is getting buzz.","Mid-range","https://addisinsight.net/2025/12/23/bees-kitchen-a-thoughtfully-curated-newcomer-redefining-comfort-dining-in-bole-medhanialem/"],
+["Five Loaves Bistro and Bakery","eat",["cafe","international","brunch"],null,2,null,false,"Brunch, bakery and cafe favourite.","Mid-range","https://wanderlog.com/list/geoCategory/11078/breakfast-and-brunch"],
+
+["Tomoca Coffee (Piassa)","cafe",["coffee"],"Piassa",1,true,false,"The classic. Standing-bar macchiato at the original Tomoca since the 1950s.","Cheap","https://www.tripadvisor.in/Restaurants-g293791-c8-Addis_Ababa.html"],
+["Dukamo Coffee","cafe",["coffee","aesthetic"],"Bole Medhanialem",2,null,false,"In Mafi City Mall. Bali-style interior people call one of the most aesthetic cafes in Bole, so expect photos.","Mid-range","https://wanderlog.com/place/details/12568691"],
+["Galani Coffee","cafe",["coffee","aesthetic","art"],"Gotera / Kera",2,null,false,"Industrial-style cafe with gallery vibes. Try the ginger-cinnamon latte.","Mid-range","https://sprudge.com/the-sprudge-guide-to-coffee-in-addis-ababa-269581.html"],
+["Moyee Coffee (Bole Medhanialem)","cafe",["coffee"],"Bole Medhanialem",1,null,false,"Cozy specialty coffee, a local favourite.","Cheap","https://sprudge.com/the-sprudge-guide-to-coffee-in-addis-ababa-269581.html"],
+["CaffeOl","cafe",["coffee"],"Gotera / Kera",1,null,false,"Ethiopian roaster with a flagship cafe in Kera.","Cheap","https://sprudge.com/the-sprudge-guide-to-coffee-in-addis-ababa-269581.html"],
+["Stella Coffee","cafe",["coffee","aesthetic"],"Wollo Sefer",2,null,false,"Small, calm specialty cafe with a coffee 'passport' menu.","Mid-range","https://qahwaworld.com/coffee-reflections/stella-coffee-addis-ababa"],
+["Tryst Cafe","cafe",["coffee","brunch"],"Bole Medhanialem",2,null,false,"Breakfast, doughnuts and coffee at Bole Olompia and Bole Atlas.","Mid-range","https://selamta.ethiopianairlines.com/?p=1682"],
+["Cascara Coffee & Cocktails","cafe",["coffee","drinks"],"Meskel Square",3,null,true,"Upscale terrace inside the Hyatt Regency on Meskel Square.","Pricier","https://selamta.ethiopianairlines.com/?p=1682"],
+["YeGesha Specialty Cafe & Roastery","cafe",["coffee"],null,2,null,false,"Highly rated specialty roastery.","Mid-range","https://www.tripadvisor.in/Restaurants-g293791-c8-Addis_Ababa.html"],
+
+["Flirt Lounge","night",["lounge","dance","music"],"Bole Medhanialem",3,null,true,"Stylish lounge with DJs and theme nights, open 5pm–3am daily. Mondays are Arabian Nights.","Pricier","https://www.arrivalguides.com/en/Travelguide/ADDISABABA/barsandnightlife/flirt-lounge-122500"],
+["V-Lounge","night",["lounge","music"],"Bole Medhanialem",2,null,true,"Cozy lounge in Mafi City Mall with live music and a house DJ.","Mid-range","https://www.musicinafrica.net/directory/v-lounge"],
+["Fendika Azmari Bet","night",["music","show","culture"],"Kazanchis",2,null,true,"Famous azmari and Ethio-jazz house with a small gallery. Busiest on Friday, Saturday and Monday nights.","Mid-range","https://www.awaytravel.com/blogs/the-away-pages/addis-ababa-nightlife"],
+["African Jazz Village (Ghion Hotel)","night",["music","jazz"],"Meskel Square",2,null,true,"Afro-jazz on Thursday nights in a retro 1960s hotel bar.","Mid-range","https://www.awaytravel.com/blogs/the-away-pages/addis-ababa-nightlife"],
+["Radisson Blu Terrace Bar","night",["rooftop","lounge","view"],"Kazanchis",3,null,true,"Open-air terrace with lounge seating, open 6:30am to 10:30pm. Good sunset drinks.","Pricier","https://www.radissonhotels.com/en-us/hotels/radisson-blu-addis-ababa/dining/terrace-bar"],
+["Face of Addis","night",["view","dance","music"],null,3,null,true,"Hilltop venue with sundown views of the city. Monthly electronic parties by Unusual DJs.","Pricier","https://www.awaytravel.com/blogs/the-away-pages/addis-ababa-nightlife"],
+["Kaleb Hotel salsa night","night",["dance"],"Bole Medhanialem",1,null,true,"Wednesday 'Midweek Escape' with kizomba and kompa practice, then an AfroLatin dance social. Near Cameroon Street.","Cheap","https://www.salsavida.com/?p=107096"],
+
+["Addis Go Kart","act",["kart","games","paintball","pool-table"],"Lafto / Bisrate Gabriel",2,null,false,"Indoor go-karts on the ground floor of the Africa Insurance building, Bisrate Gabriel. TikTok posts also show paintball, foosball and pool.","TikTok posts early 2026: 7 laps 450–650 birr, 10 laps 650–850 birr","https://www.tiktok.com/discover/addis-kart-and-game-zone"],
+["SandBox Game Zone","act",["games","arcade"],"Wollo Sefer",2,null,false,"Game zone on the 4th floor of Garad Mall, Bole Wollo Sefer.","Check on TikTok","https://www.tiktok.com/discover/addis-kart-and-game-zone"],
+["Docho Roller Skating","act",["skate"],null,1,null,false,"Roller skating that local TikTokers list among the best fun spots in Addis.","About 200 birr per hour (TikTok post)","https://www.tiktok.com/discover/addis-kart-and-game-zone"],
+["Kuriftu Entoto Adventure Park","act",["adventure","zipline","horse","paintball","kart","spa","hike","view"],"Entoto",3,null,true,"Zipline, a 400 m aerial rope course with 25 stations, horse riding, paintball, pedal karts, archery and a spa, all in the Entoto forest.","Pricier, depends on activity","https://kurifturesorts.com/resorts/entoto/adv/"],
+["Laphto Mall bowling & pool","act",["bowling","pool"],"Lafto / Bisrate Gabriel",2,null,false,"One of the few bowling alleys in town. The complex also has an Olympic-length pool and a gym.","Mid-range","https://addisfortune.news/?p=32247"],
+["Guenet Hotel Vintage Bowling","act",["bowling"],"Meskel Square",2,null,false,"Old-school bowling lanes at Guenet Hotel, Mozambique Street.","Mid-range","https://addisfortune.news/?p=32247"],
+["Sheraton Addis pool day","act",["pool","spa"],"Meskel Square",4,null,true,"Heated main pool with soft music playing underwater. Ask at the front desk about a day pass.","Splurge","https://www.theknot.com/us/emma-anderson-and-yoseph-wondwossen-gebreegziabher-may-2024/things-to-do"],
+["Hilton Addis thermal pool","act",["pool"],"Meskel Square",3,null,true,"Natural hot-spring pool surrounded by thatched huts. Ask about day use.","Pricier","https://uk.trip.com/hotels/swimming-pool/city/et/addis-ababa.html"],
+["Sebastopol Cinema","act",["cinema"],"Meskel Square",1,null,false,"Popular cinema for new Ethiopian films.","Cheap","https://www.Wikipedia.org/wiki/Sebastopol_Cinema"],
+["Century Mall: cinema","act",["cinema"],"Megenagna",2,null,false,"3-hall multiplex (about 750 seats) showing Hollywood and Ethiopian films in 4K. Check this week's schedule on centuryaddismall.com. Cinema line: 09 90 08 75 57.","Mid-range","https://centuryaddismall.com/services",1],
+["Century Mall: game zone","act",["games","arcade","vr","kids"],"Megenagna",2,null,false,"A whole floor of games: arcade, VR, racing, consoles, board games, table tennis and basketball. No alcohol or smoking, and good for birthdays (birthday line: 09 89 69 78 98). Megenagna, near the Gurd Shola railway crossing.","Pay per game with tokens","https://centuryaddismall.com/about",1],
+["Alliance Ethio-Française film night","act",["cinema","culture"],"Arat Kilo / 4 Kilo",1,null,false,"Free French film screenings and art exhibitions. See the dates in Events.","Free","https://www.riotimesonline.com/what-to-do-in-addis-ababa-in-december-2026/"],
+
+["Unity Park","outdoor",["park","museum","zoo","kids"],"Meskel Square",2,null,false,"Palace grounds with a zoo, royal houses, gardens and a banquet hall. Open Tuesday–Sunday 9am–4pm, closed Mondays. Buy your ticket before you go.","Ticket bought in advance via SMS, telebirr or CBE","https://www.unitypark.et/how_to/"],
+["Friendship Park","outdoor",["park","picnic","kids","view"],"Meskel Square",1,null,false,"Huge, clean park facing the Sheraton with play areas, bike rides, gardens and a night fountain show.","110 birr entry","https://kanatelevision.com/news/friendship-park-nears-a-billion-birr-in-revenue-after-four-years/"],
+["Sheger Park (riverside)","outdoor",["park","picnic"],"Meskel Square",1,null,false,"Riverside park, good for a picnic and photos.","About 30 birr (TikTok)","https://airial.travel/attractions/ethiopia/አዲስ-አበባ/sheger-park-riverside-JUfDhYSD"],
+["Entoto Natural Park","outdoor",["park","hike","view","picnic"],"Entoto",1,null,false,"Forest park at the top of the city with big views, running trails and picnic spots.","Entry fee, higher for foreigners","https://airial.travel/attractions/ethiopia/addis-ababa/entoto-park-addis-ababa-tJujHPQQ"],
+["Gullele Botanical Garden","outdoor",["park","picnic","hike","view"],"Gulele / Shiro Meda",1,null,false,"Highest viewpoint in town. Popular for birthday photoshoots and picnics.","About 50 birr","https://airial.travel/attractions/ethiopia/addis-ababa/gullele-botanical-garden-V9wp-603"],
+["Shiro Meda Market","outdoor",["market","shopping"],"Gulele / Shiro Meda",1,null,false,"Traditional clothes and crafts. Easy stop on the way down from Entoto.","Free to browse","https://www.theknot.com/us/emma-anderson-and-yoseph-wondwossen-gebreegziabher-may-2024/things-to-do"],
+["Merkato","outdoor",["market","shopping"],"Merkato",1,null,false,"One of Africa's biggest open-air markets. Go as a group and keep your phones close.","Free to browse","https://activities.marriott.com/africa/ethiopia/addis-ababa/activities/discover_addis_ababa_half_day_city_highlights_tour-XQ93H5"],
+
+["Adwa Victory Memorial Museum","culture",["museum","history"],"Piassa",2,null,false,"New museum about the 1896 Adwa victory, right in Piassa.","About 500 birr for locals","https://www.freetour.com/addis-ababa/explore-addis-ababa-with-a-local-guide"],
+["National Museum of Ethiopia","culture",["museum","history","kids"],"6 Kilo",1,null,false,"Meet Lucy, the famous 3.2-million-year-old fossil.","Cheap","https://activities.marriott.com/africa/ethiopia/addis-ababa/activities/discover_addis_ababa_half_day_city_highlights_tour-XQ93H5"],
+["Zoma Museum","culture",["museum","art","aesthetic"],"Mekanisa",1,null,false,"Art museum and garden built from earth and straw. Very photogenic.","Cheap","https://www.theknot.com/us/emma-anderson-and-yoseph-wondwossen-gebreegziabher-may-2024/things-to-do"],
+["Addis Ababa Museum","culture",["museum","history"],"Meskel Square",1,null,false,"Old photos and the story of the city, just off Meskel Square.","About 50 birr","https://airial.travel/attractions/ethiopia/addis-ababa/addis-ababa-museum-6ar2VfYU"],
+["Modern Art Museum (Gebre Kristos Desta Center)","culture",["art","museum"],"6 Kilo",1,null,false,"Contemporary Ethiopian art with changing shows. 'Land Area' opened in December.","Free","https://www.riotimesonline.com/what-to-do-in-addis-ababa-in-december-2026/"],
+["Holy Trinity Cathedral","culture",["history"],"Arat Kilo / 4 Kilo",1,null,false,"Beautiful cathedral and Haile Selassie's tomb.","Small fee","https://www.expedia.com/es/Cosas-que-hacer-en-Adis-Abeba.d289.Actividades"],
+
+["Kuriftu Entoto (glamping tents)","stay",["adventure","spa"],"Entoto",5,null,true,"Sleep in a tent with a king bed in the forest, then zipline in the morning. Check-in until 8pm.","From about $95–115 a night online","https://www.hotels.com/es/ho3528210208/"],
+["Capital Hotel & Spa","stay",["spa","rooftop"],"Bole Medhanialem",2,null,true,"Good value with an outdoor pool. Marcus Sky Bar is upstairs.","From about $45–55 a night online","https://www.expedia.com/cn/Ethiopia-Destination-Hotel-With-Pool.0-0-d56-tHotelwithPool.Hotel-Filter-Destinations"],
+["Getfam Hotel","stay",["pool"],"Bole Medhanialem",2,null,true,"Mid-range hotel with an indoor pool.","From about $73 a night online","https://us.trip.com/hotels/swimming-pool/city/et/addis-ababa.html"],
+["Haile Grand Addis Ababa","stay",["pool"],null,3,null,true,"Highly reviewed hotel with a pool.","From about $128 a night online","https://www.expedia.com/Addis-Ababa-Hotels-Hotel-With-Pool.0-0-d289-tHotelwithPool.Travel-Guide-Filter-Hotels"],
+["Hilton Addis Ababa","stay",["pool"],"Meskel Square",3,null,true,"Classic hotel with the famous thermal pool.","From about $145–185 a night online","https://www.expedia.com/cn/Ethiopia-Destination-Hotel-With-Pool.0-0-d56-tHotelwithPool.Hotel-Filter-Destinations"],
+["Ethiopian Skylight Hotel","stay",["pool"],"Bole (airport side)",4,null,true,"Huge airport-side hotel with 6 restaurants and bars.","From about $225 a night online","https://us.trip.com/hotels/swimming-pool/city/et/addis-ababa.html"],
+["Hyatt Regency Addis Ababa","stay",["view"],"Meskel Square",4,null,true,"Right on Meskel Square, with Cascara terrace downstairs.","From about $240 a night online","https://us.trip.com/hotels/swimming-pool/city/et/addis-ababa.html"],
+["Sheraton Addis","stay",["pool","spa"],"Meskel Square",4,null,true,"The luxury pick, with heated pools and private villas.","From about $270+ a night online","https://www.expedia.com/cn/Ethiopia-Destination-Hotel-With-Pool.0-0-d56-tHotelwithPool.Hotel-Filter-Destinations"]
+,
+/* Riham's local picks */
+["London Cafe & Satellite Restaurant","eat",["cafe","international","brunch"],"Bole Medhanialem",2,null,false,"One of the top-rated cafes in Addis, with a big international menu. Good for any time of day.","Mid-range","https://www.tripadvisor.com.au/Restaurants-g293791-Addis_Ababa.html",1],
+["Hananeel Pastry","cafe",["pastry","dessert","coffee"],"Bole Medhanialem",1,null,false,"Pastries, cakes and coffee for a sweet stop.","Cheap",null,1],
+["Queen Burger","eat",["burgers"],"Bole Medhanialem",2,false,false,"Burger spot in Bole.","Mid-range",null,1],
+["Smash Burger","eat",["burgers"],"Bole Medhanialem",2,false,false,"Smash-style burgers in Bole.","Mid-range",null,1],
+["Wow Burger","eat",["burgers"],"Bole Medhanialem",2,false,false,"Another Bole burger favourite. Do a burger crawl with Queen and Smash.","Mid-range",null,1],
+["Amrogn Chicken (Bole)","eat",["chicken"],"Bole Medhanialem",1,false,false,"Grilled chicken and shawarma, quick and filling.","Cheap","https://wanderlog.com/place/details/9662610",1],
+["Amrogn Chicken (4 Kilo)","eat",["chicken"],"Arat Kilo / 4 Kilo",1,false,false,"The 4 Kilo branch, handy after the museums.","Cheap","https://wanderlog.com/place/details/9662610",1],
+["BGS Poultry","eat",["chicken"],"Bole Medhanialem",1,false,false,"Chicken spot in Bole.","Cheap",null,1],
+["Amifa Chicken","eat",["chicken"],"Bole Medhanialem",1,false,false,"Fried chicken in Bole.","Cheap",null,1],
+["Pizza Hut (Bole)","eat",["pizza"],"Bole Medhanialem",2,false,false,"Easy pizza night when the group can't agree.","Mid-range",null,1],
+["Chanoly Smoothie & Noodle","eat",["noodles","chinese"],"Bole Medhanialem",1,null,false,"Ethio-Chinese fusion noodles and smoothies. Gets busy, so go a bit early.","Cheap","https://wanderlog.com/place/details/4379311",1],
+["Fabrica","eat",["international"],"Bole Medhanialem",2,null,false,"A Bole spot you recommended.","Mid-range",null,1],
+["Cold Stone Creamery","cafe",["dessert","icecream"],"Bole Medhanialem",2,null,false,"Ice cream mixed on a cold stone. A perfect last stop.","Mid-range",null,1],
+["Etete Coffee","cafe",["coffee"],"Bole Medhanialem",1,null,false,"Coffee spot in Bole.","Cheap",null,1],
+["The Coffee Collection","cafe",["coffee","aesthetic"],"Bole Medhanialem",2,null,false,"Coffee in Bole.","Mid-range",null,1],
+["Chaka Coffee","cafe",["coffee"],"Bole Medhanialem",1,null,false,"Coffee in Bole.","Cheap",null,1],
+["Atmosphere","night",["lounge","music","dance"],"Bole Medhanialem",3,null,true,"Bole lounge that also hosts events.","Pricier","https://t.me/s/LinkUpAddis/11290",1],
+["Haile's Mojito","night",["lounge","drinks"],null,2,null,true,"Your go-to for drinks.","Mid-range",null,1],
+["Gast Mall: game zone","act",["games","arcade","laser","escape","climb","trampoline","maze","kids"],"CMC",2,null,false,"12 floors of fun on CMC Road, across from St. Michael Church: laser tag, escape rooms, wall climbing, an infinity mirror maze, trampolines and arcade games. Grab boba tea between rounds.","Pay per game with tokens","https://addisfortune.news/game-zones-broaden-entertainment-opportunities",1],
+["Gast Cinema","act",["cinema","rooftop"],"CMC",2,null,false,"Dolby 3D and Atmos sound with reclining seats, VIP halls, private 20-seat rooms and a rooftop cinema on the 10th floor. Open about 9am–9pm.","Mid-range","https://hulunem.com/place/ethiopia/addis-ababa/addis-ababa/gast-cinema/",1],
+["Ambassador Mall","act",["market","games"],"Kazanchis",1,null,false,"Kazanchis mall packed with places to eat: Mezzeh, Noble House, Little China, Blue Bird, Effoi, Gatue and Enjoy Burger.","Free to walk in",null,1],
+["Mezzeh (Ambassador Mall)","eat",["arabic"],"Kazanchis",2,null,false,"Middle Eastern mezze for sharing.","Mid-range",null,1],
+["Noble House (Ambassador Mall)","eat",["international"],"Kazanchis",2,null,false,"Restaurant in Ambassador Mall, Kazanchis.","Mid-range",null,1],
+["Little China (Ambassador Mall)","eat",["noodles","chinese"],"Kazanchis",1,null,false,"Ethiopian-owned noodle place, one of the first in Addis.","Cheap","https://addisinsight.net/?p=6238",1],
+["Blue Bird (Ambassador Mall)","cafe",["pastry","dessert","coffee"],"Kazanchis",1,null,false,"Cakes, pastries and coffee.","Cheap",null,1],
+["Effoi (Ambassador Mall)","eat",["pizza"],"Kazanchis",2,false,false,"Pizza in Kazanchis.","Mid-range",null,1],
+["Gatue (Ambassador Mall)","eat",["international"],"Kazanchis",2,null,false,"Another Ambassador Mall pick.","Mid-range",null,1],
+["Enjoy Burger (Ambassador Mall)","eat",["burgers"],"Kazanchis",1,false,false,"Burgers in Kazanchis.","Cheap",null,1],
+["Macha Noodles","eat",["noodles"],"Arat Kilo / 4 Kilo",1,null,false,"Noodles near 4 Kilo, good after a museum day.","Cheap",null,1]
+].map(a=>({name:a[0],cat:a[1],tags:a[2],area:a[3],tier:a[4],fast:a[5],alc:a[6],why:a[7],price:a[8],src:a[9],local:!!a[10]}));
+
+const EVENTS=[
+["2026-12-02","2027-01-09","'Networks of Belonging' exhibition","Goethe-Institut Ethiopia, from 9am","Free"],
+["2026-12-08","2026-12-20","'On His Way' tribute exhibition to Behailu Bezabih","Alliance Ethio-Française","Free"],
+["2026-12-09","2026-12-09","Ethiopian National Unity Day (Nations and Nationalities Day)","Citywide, offices open",""],
+["2026-12-15","2026-12-15","Film night: La Vie est belle (1987), 6pm","Alliance Ethio-Française","Free"],
+["2026-12-19","2026-12-20","'Unity in Beats' two-day music event, from 6pm","The Venue Warehouse","Price not listed"],
+["2026-12-22","2026-12-22","Film night: Les Choristes (2004), 6pm","Alliance Ethio-Française","Free"],
+["2026-12-25","2026-12-27","Mignot Bazaar Christmas Edition, from 9am","Kazanchis","Free"],
+["2026-12-26","2026-12-26","GDG Addis DevFest '26 (tech conference)","Addis Ababa","See dev.events"],
+["2026-12-31","2027-01-01","New Year's Eve open-air party, 8pm","AICC parking lot (Majesty Promotion)","Tickets sold, price not listed"],
+["2027-01-06","2027-01-07","Genna (Ethiopian Christmas). The fast ends after the night service on the 6th","Churches citywide; public holiday on the 7th",""],
+["2027-01-19","2027-01-19","Timket (Epiphany)","Processions citywide",""]];
+const WEEKLY=[["Every night","Live traditional music and dance from 8pm","2000 Habesha Cultural Restaurant"],["Mondays","Arabian Nights","Flirt Lounge, Bole"],["Wednesdays","Midweek Escape: kizomba and kompa practice, then an AfroLatin dance social","Kaleb Hotel, Cameroon Street"],["Thursdays","Afro-jazz night","African Jazz Village, Ghion Hotel"],["Fri, Sat, Mon","Busiest azmari and Ethio-jazz nights","Fendika, Kazanchis"],["Monthly","Electronic DJ party with sunset views (Unusual DJs)","Face of Addis"]];
+
+const CUIS=[["ethiopian","Ethiopian"],["italian","Italian"],["pizza","Pizza"],["chinese","Chinese"],["indian","Indian"],["arabic","Arabic / mandi"],["japanese","Sushi"],["burgers","Burgers"],["chicken","Chicken & shawarma"],["noodles","Noodles"],["international","International"],["brunch","Brunch & cafe"]];
+const ACTS=[["kart","Go-karting"],["paintball","Paintball"],["laser","Laser tag"],["escape","Escape room"],["climb","Wall climbing"],["vr","VR games"],["trampoline","Trampoline"],["maze","Mirror maze"],["games","Game zones / arcade"],["bowling","Bowling"],["skate","Roller skating"],["pool","Swimming"],["cinema","Movies"],["adventure","Zipline / adventure"],["horse","Horse riding"],["park","Parks"],["hike","Hiking & views"],["picnic","Picnic"],["museum","Museums"],["art","Art & galleries"],["market","Markets & shopping"],["music","Live music"],["show","Cultural show"],["dance","Dancing"],["rooftop","Rooftops"],["aesthetic","TikTok-pretty cafes"],["spa","Spa"]];
+const TIERS=["","Cheap (under ~500 birr)","Mid-range (~500–1,500 birr)","Pricier (~1,500–4,000 birr)","Splurge (4,000+ birr)"];
+
+$("area").innerHTML=Object.keys(AREAS).map(a=>`<option>${a}</option>`).join("");
+const chip=(n,v,t)=>`<label><input type="checkbox" name="${n}" value="${v}"><span>${t}</span></label>`;
+$("cuisine").innerHTML=CUIS.map(c=>chip("cuis",c[0],c[1])).join("");
+$("acts").innerHTML=ACTS.map(c=>chip("act",c[0],c[1])).join("");
+
+const today=new Date();today.setHours(12,0,0,0);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+{const t=ymd(today);if(t>="2026-11-24"&&t<="2027-01-06"){const n=$("fastNote");n.textContent="Heads up: it's Tsome Nebiyat (the Advent fast) until 6 January, so lots of people are fasting. Every Ethiopian restaurant here has a fasting menu (beyaynetu).";n.classList.add("on")}}
+
+const radio=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||"";
+const multi=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+const upd=()=>{$("kmv").textContent=$("km").value+" km";$("budv").textContent=TIERS[$("budget").value];$("stay").classList.toggle("on",$("stayck").checked)};
+["km","budget","stayck"].forEach(i=>$(i).addEventListener("input",upd));
+const IDS=["people","occasion","day","time","area","km","budget","hotel"],CK=["kids","stayck"],RAD=["fasting","drinks"];
+function save(){try{const s={};IDS.forEach(i=>s[i]=$(i).value);CK.forEach(i=>s[i]=$(i).checked);RAD.forEach(n=>s[n]=radio(n));s.cuis=multi("cuis");s.act=multi("act");localStorage.setItem("addisplan2",JSON.stringify(s))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("addisplan2")||"null");if(!s)return;IDS.forEach(i=>{if(s[i]!=null&&[...($(i).options||[{value:s[i]}])].some(o=>o.value==s[i]||o.text==s[i]))$(i).value=s[i]});CK.forEach(i=>{if(s[i]!=null)$(i).checked=s[i]});
+ RAD.forEach(n=>{const el=[...document.querySelectorAll(`input[name=${n}]`)].find(x=>x.value===s[n]);if(el)el.checked=true});
+ ["cuis","act"].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(x=>x.checked=(s[n]||[]).includes(x.value)))}catch(e){}}
+load();upd();
+
+function km(a,b){const p=PT(a),q=PT(b);if(!p||!q)return null;const R=6371,r=Math.PI/180,dl=(q[0]-p[0])*r,dn=(q[1]-p[1])*r;const h=Math.sin(dl/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dn/2)**2;return Math.max(0.5,Math.round(2*R*Math.asin(Math.sqrt(h))*1.35*10)/10)}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
+const mapURL=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"")+" Addis Ababa");
+const ttURL=p=>"https://www.tiktok.com/search?q="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"").trim()+" Addis");
+
+function card(p,from){
+  const c=el("article","card");c.append(el("h3","",p.name));
+  const m=el("div","meta");
+  m.append(el("span","tag",p.area||"Check map for location"));
+  const d=from?km(from,p.area):null;if(d!=null)m.append(el("span","tag","~"+d+" km"));
+  m.append(el("span","tag",p.price));
+  if(p.local)m.append(el("span","tag g","Local pick"));
+  if(p.cat==="eat"&&p.fast===true)m.append(el("span","tag g","Fasting menu"));
+  c.append(m);c.append(el("p","",p.why));
+  const L=el("div","links");
+  const a1=el("a","","Map");a1.href=mapURL(p);a1.target="_blank";a1.rel="noopener";
+  const a2=el("a","","Watch on TikTok");a2.href=ttURL(p);a2.target="_blank";a2.rel="noopener";
+  L.append(a1,a2);
+  if(p.src){const a3=el("a","","Source");a3.href=p.src;a3.target="_blank";a3.rel="noopener";L.append(a3)}
+  c.append(L);return c;
+}
+
+function prefs(){return{area:$("area").value,max:+$("km").value,tier:+$("budget").value,fast:radio("fasting"),drinks:radio("drinks"),cuis:multi("cuis"),acts:multi("act"),kids:$("kids").checked,stay:$("stayck").checked,hotel:+$("hotel").value,time:$("time").value,day:$("day").value,people:+$("people").value,occasion:$("occasion").value}}
+function dayDate(v){const d=new Date(today);if(v==="1")d.setDate(d.getDate()+1);else if(v==="sat"){d.setDate(d.getDate()+((6-d.getDay()+7)%7))}else if(v==="sun"){d.setDate(d.getDate()+((7-d.getDay())%7))}return d}
+
+function fits(p,s,strict){
+  if(p.cat==="stay")return false;
+  const d=km(s.area,p.area);
+  if(d!=null&&d>s.max)return false;
+  if(p.tier>s.tier)return false;
+  if(s.drinks==="no"&&p.cat==="night")return false;
+  if(p.cat==="eat"&&(s.fast==="fast"||s.fast==="mixed")&&p.fast!==true)return false;
+  if(p.cat==="eat"&&strict&&s.cuis.length&&!p.tags.some(t=>s.cuis.includes(t)))return false;
+  if(p.name==="Unity Park"&&dayDate(s.day).getDay()===1)return false;
+  if(s.kids&&p.cat==="night")return false;
+  return true;
+}
+const score=(p,s)=>{const d=km(s.area,p.area);let sc=Math.random()*3;if(d==null)sc-=1.5;else sc+=(s.max-d)/s.max*2;if(s.acts.length&&p.tags.some(t=>s.acts.includes(t)))sc+=4;if(s.cuis.length&&p.tags.some(t=>s.cuis.includes(t)))sc+=4;if(s.kids&&p.tags.includes("kids"))sc+=2;return sc};
+function pick(s,cats,used,surprise,filter){
+  let pool=P.filter(p=>cats.includes(p.cat)&&!used.has(p.name)&&fits(p,s,!surprise)&&(!filter||filter(p)));
+  if(!pool.length)pool=P.filter(p=>cats.includes(p.cat)&&!used.has(p.name)&&fits(p,{...s,max:99},false)&&(!filter||filter(p)));
+  if(!pool.length)return null;
+  pool.sort((a,b)=>score(b,s)-score(a,s));
+  const top=pool.slice(0,surprise?6:3);const p=top[Math.floor(Math.random()*top.length)];used.add(p.name);return p;
+}
+const wantAct=s=>p=>!s.acts.length||p.tags.some(t=>s.acts.includes(t));
+
+function buildPlan(surprise){
+  const s=prefs();if(surprise){s.acts=[];s.cuis=[]}
+  const used=new Set(),slots=[];
+  const night=s.drinks==="some"||s.drinks==="night";
+  const add=(t,label,p)=>{if(p)slots.push({t,label,p})};
+  const A=()=>pick(s,["act","outdoor","culture"],used,surprise,wantAct(s))||pick(s,["act","outdoor","culture"],used,surprise);
+  const day=p=>!["night"].includes(p.cat);
+  if(s.time==="Full day"){
+    add("10:00","Morning",pick(s,["outdoor","culture"],used,surprise,wantAct(s))||pick(s,["outdoor","culture"],used,surprise));
+    add("13:00","Lunch",pick(s,["eat"],used,surprise,p=>!p.tags.includes("show")));
+    add("15:00","Afternoon fun",A());
+    add("17:30","Coffee break",pick(s,["cafe"],used,surprise));
+    add("19:30","Dinner",pick(s,["eat"],used,surprise));
+    if(night)add("21:30","Night out",pick(s,["night"],used,surprise));
+  }else if(s.time==="Morning"){
+    add("09:00","Start",pick(s,["outdoor","culture"],used,surprise,wantAct(s))||A());
+    add("11:30","Coffee",pick(s,["cafe"],used,surprise));
+    add("13:00","Lunch",pick(s,["eat"],used,surprise,p=>!p.tags.includes("show")));
+  }else if(s.time==="Afternoon"){
+    add("13:00","Lunch",pick(s,["eat"],used,surprise,p=>!p.tags.includes("show")));
+    add("14:30","Main activity",A());
+    add("17:00","Coffee & chill",pick(s,["cafe"],used,surprise));
+  }else if(s.time==="Evening"){
+    add("17:00","Warm-up",pick(s,["act","cafe"],used,surprise,p=>p.cat==="cafe"||wantAct(s)(p))||pick(s,["cafe"],used,surprise));
+    add("19:00","Dinner",pick(s,["eat"],used,surprise));
+    add("21:00",night?"Night out":"Dessert & coffee",night?pick(s,["night"],used,surprise):pick(s,["cafe"],used,surprise));
+  }else{
+    add("20:00","Dinner & show",pick(s,["eat"],used,surprise,p=>p.tags.includes("show")||p.tags.includes("rooftop"))||pick(s,["eat"],used,surprise));
+    add("22:00",night?"Night out":"Late coffee",night?pick(s,["night"],used,surprise):pick(s,["cafe"],used,surprise));
+  }
+  let hotel=null;
+  if(s.stay){const pool=P.filter(p=>p.cat==="stay"&&p.tier===s.hotel);hotel=pool[Math.floor(Math.random()*pool.length)]||null;if(hotel)slots.push({t:"Night",label:"Sleep at",p:hotel})}
+  return {s,slots,surprise};
+}
+
+const out=$("out");let last=null;
+function eventsOn(d){const k=ymd(d);return EVENTS.filter(e=>e[0]<=k&&e[1]>=k&&!e[2].startsWith("Ethiopian National"))}
+function render(plan){
+  last=plan;const {s,slots}=plan;out.replaceChildren();
+  const d=dayDate(s.day);
+  out.append(el("h2","",plan.surprise?"Dice says: here's your day":"Your Addis plan"));
+  out.append(el("p","sum",`${s.people} people, ${s.occasion.toLowerCase()}, starting from ${s.area}, ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})}. Budget: ${TIERS[s.tier].toLowerCase()} per person.`));
+  if(s.acts.includes("laser")&&!slots.some(x=>x.p.tags.includes("laser"))){out.append(el("div","note","Laser tag is at Gast Mall in CMC. It's further than your distance limit, so raise the km slider to add it."))}
+  if(d.getDay()===1&&!plan.surprise)out.append(el("div","note","It's a Monday, so Unity Park is closed. It's been left out."));
+  const evs=eventsOn(d);
+  if(evs.length){const n=el("div","note","Also on that day: "+evs.map(e=>`${e[2]} at ${e[3]}`).join("; ")+".");out.append(n)}
+  if(!slots.length){out.append(el("p","sum","Nothing matched. Try a bigger distance or budget, or roll the dice."));return}
+  const ul=el("ul","tl");
+  slots.forEach(x=>{const li=el("li");li.append(el("span","t",`${x.t} · ${x.label}`));li.append(card(x.p,s.area));ul.append(li)});
+  out.append(ul);
+  const tools=el("div","tools");
+  const b1=el("button","btn",plan.surprise?"Roll again":"Shuffle this plan");b1.type="button";b1.onclick=()=>render(buildPlan(plan.surprise));
+  const b2=el("button","btn ghost","Copy for the group chat");b2.type="button";b2.onclick=async()=>{try{await navigator.clipboard.writeText(toText(plan));b2.textContent="Copied!"}catch(e){msg.textContent=toText(plan);msg.classList.add("on");b2.textContent="Copy it from below"}setTimeout(()=>b2.textContent="Copy for the group chat",1800)};
+  const b3=el("button","btn ghost","Write a hype message (AI)");b3.type="button";b3.onclick=()=>hype(plan,b3);
+  tools.append(b1,b2);if(sample)tools.append(b3);out.append(tools);
+  const msg=el("div","msg");msg.id="msg";out.append(msg);
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function toText(plan){
+  const L=["Addis plan for "+dayDate(plan.s.day).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})];
+  plan.slots.forEach(x=>L.push(`${x.t} ${x.label}: ${x.p.name}${x.p.area?" ("+x.p.area+")":""}, ${x.p.price}`));
+  L.push("","Maps:");plan.slots.forEach(x=>L.push(`${x.p.name}: ${mapURL(x.p)}`));
+  return L.join("\n");
+}
+let sample=null;
+(window.claude&&window.claude.use?window.claude.use("sample"):Promise.resolve(null)).then(s=>{sample=s}).catch(()=>{});
+async function hype(plan,btn){
+  const box=$("msg");
+  if(!sample){box.textContent=toText(plan);box.classList.add("on");return}
+  btn.disabled=true;box.textContent="Writing…";box.classList.add("on");
+  try{
+    const r=await sample(`Write a short, fun group-chat message (max 90 words) inviting friends to this Addis Ababa plan. Mix in a little Amharic naturally (Latin letters and Ge'ez script both fine). Keep every place name exactly as given and don't add any places. Plan:\n${toText(plan)}`,{modelTier:"quick",cache:false,onText:({text})=>{box.textContent=text}});
+    box.textContent=r.text;
+  }catch(e){box.textContent=toText(plan)}finally{btn.disabled=false}
+}
+
+$("f").addEventListener("submit",e=>{e.preventDefault();save();render(buildPlan(false))});
+$("diceBtn").addEventListener("click",()=>{save();render(buildPlan(true))});
+document.addEventListener("change",save);
+
+/* events */
+{const t=ymd(today);const up=EVENTS.filter(e=>e[1]>=t);const ul=$("events");
+ if(!up.length)ul.append(el("li","","No dated events in our list right now."));
+ up.forEach(e=>{const li=el("li");const f=new Date(e[0]+"T12:00"),g=new Date(e[1]+"T12:00");const o={day:"numeric",month:"short"};
+  li.append(el("span","d",e[0]===e[1]?f.toLocaleDateString("en-GB",o):`${f.toLocaleDateString("en-GB",o)} – ${g.toLocaleDateString("en-GB",o)}`));
+  const b=el("div");b.append(el("strong","",e[2]));b.append(el("div","hint",e[3]+(e[4]?" · "+e[4]:"")));li.append(b);ul.append(li)});
+ const w=$("weekly");WEEKLY.forEach(x=>{const li=el("li");li.append(el("span","d",x[0]));const b=el("div");b.append(el("strong","",x[1]));b.append(el("div","hint",x[2]));li.append(b);w.append(li)})}
+
+/* browse */
+const CATS=[["all","All"],["eat","Eat"],["cafe","Cafes"],["night","Lounges & music"],["act","Activities"],["outdoor","Parks & markets"],["culture","Museums"],["stay","Hotels"]];
+let cat="all";
+const tabs=$("tabs");
+CATS.forEach(c=>{const b=el("button","",c[1]);b.type="button";b.setAttribute("aria-pressed",c[0]===cat);b.onclick=()=>{cat=c[0];[...tabs.children].forEach(x=>x.setAttribute("aria-pressed",x===b));drawAll()};tabs.append(b)});
+function drawAll(){const q=$("q").value.trim().toLowerCase();const g=$("all");g.replaceChildren();
+ const list=P.filter(p=>(cat==="all"||p.cat===cat)&&(!q||(p.name+" "+(p.area||"")+" "+p.tags.join(" ")+" "+p.why).toLowerCase().includes(q)));
+ const a=$("area").value;list.sort((x,y)=>(km(a,x.area)??99)-(km(a,y.area)??99));
+ if(!list.length)g.append(el("p","sum","No match."));list.forEach(p=>g.append(card(p,a)))}
+$("q").addEventListener("input",drawAll);$("area").addEventListener("change",drawAll);
+drawAll();
+}
+</script>
+</body>
+</html>
