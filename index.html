@@ -2,226 +2,326 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b2ff7">
 <title>Addis Fun Planner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful friend-group energy, but every place is real and researched
-   IDEA: an outing ticket you fill in, then a day plan like a local city guide
-   PICTURE: the planner itself under a sunny Addis skyline band; a big dice button for "we don't know"
-   COLOUR+TYPE: Meskel-daisy yellow, coffee-black ink, red accent; Unbounded + Inter + Noto Sans Ethiopic
-   LAYOUT: hero band, form card overlapping it, plan timeline, then browse-all tabs */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#16110d);--ink:light-dark(#1b1410,#f8efe2);--sun:light-dark(#ffcf3f,#3a2c0c);--sunink:light-dark(#1b1410,#ffcf3f);--card:light-dark(#ffffff,#221a14);--line:light-dark(#eadfcc,#3a2f25);--mute:light-dark(#6b5d50,#b9a994);--red:light-dark(#c92a22,#ff6b5e);--chip:light-dark(#fff3cf,#2c2218);--ok:light-dark(#dff3e3,#1f3a26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fbf6ff;--ink:#1e1033;--card:#fff;--line:#e7dcfa;--mute:#665a7e;--pink:#e5176a;--violet:#6d28d9;--lime:#c6f432;--sky:#3ec6ff;--orange:#ff9f1c;--chip:#f1e8ff;--ok:#e3fbcc;--shadow:0 18px 40px -24px rgba(60,20,120,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120a20;--ink:#f6efff;--card:#1d1233;--line:#35264f;--mute:#b8a9d4;--pink:#ff4d93;--violet:#a77bff;--chip:#2a1b45;--ok:#24391a;--shadow:0 18px 40px -24px rgba(0,0,0,.8)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120a20;--ink:#f6efff;--card:#1d1233;--line:#35264f;--mute:#b8a9d4;--pink:#ff4d93;--violet:#a77bff;--chip:#2a1b45;--ok:#24391a;--shadow:0 18px 40px -24px rgba(0,0,0,.8)}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-a{color:var(--red)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{-webkit-tap-highlight-color:transparent}
+a{color:var(--pink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.hint{color:var(--mute);font-size:14px;font-weight:400}
+.btn{min-height:50px;padding:12px 24px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-family:Unbounded,sans-serif;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.lime{background:var(--lime);color:#1e1033}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-family:Inter,sans-serif;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#6d28d9 0%,#c026d3 45%,#ff4d93 75%,#ff9f1c 100%);padding:18px 0 110px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo b{color:var(--lime)}
+.themebtn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);font-size:20px;cursor:pointer}
+.hero h1{font-size:clamp(32px,6vw,58px);font-weight:800;max-width:16ch;position:relative}
+.hero h1 span{color:var(--lime)}
+.hero p{max-width:56ch;margin:14px 0 0;font-size:17px;position:relative;opacity:.95}
+.fast{display:none;margin-top:14px;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px;max-width:60ch;font-size:14px;position:relative}
+.fast.on{display:block}
+.floaties span{position:absolute;font-size:clamp(28px,4vw,46px);animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));pointer-events:none}
+@keyframes bob{50%{transform:translateY(-14px) rotate(8deg)}}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.35;pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+@media(max-width:700px){.floaties .h{display:none}.hero{padding-bottom:96px}}
+
+/* vibes */
+main.wrap{position:relative;margin-top:-80px;z-index:2}
+.vibes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.vibe{background:var(--card);border:2px solid transparent;border-radius:20px;padding:14px;text-align:left;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;transition:transform .15s,border-color .15s}
+.vibe:hover{transform:translateY(-3px)}
+.vibe[aria-pressed=true]{border-color:var(--pink)}
+.vibe .e{font-size:30px;line-height:1}
+.vibe b{font-family:Unbounded,sans-serif;font-weight:600;font-size:15px;margin-top:6px}
+.vibe small{color:var(--mute);font-size:13px}
+.vlabel{color:#fff;font-weight:700;margin:0 0 10px;font-size:15px;position:relative}
+@media(max-width:860px){.vibes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 calc(-1*max(4vw,16px)) 10px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}.vibe{flex:0 0 150px;scroll-snap-align:start}}
+
+/* ticket */
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:clamp(16px,3vw,32px)}
+.dice{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,var(--lime),#7ee8fa);color:#1e1033;border-radius:20px;padding:16px 18px;margin-bottom:24px}
+.dice p{margin:0;flex:1 1 220px}
+.dice b{font-family:Unbounded,sans-serif;font-weight:600}
+.dice .hint{color:#3b2f52}
+.die{display:inline-block}
+.rolling .die{animation:roll .6s ease-out}
+@keyframes roll{to{transform:rotate(720deg) scale(1.2)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.full{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0}
+legend,.lab{font-weight:700;margin-bottom:8px;display:block;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;background:var(--chip);border:2px solid transparent;font-size:15px;cursor:pointer;user-select:none;white-space:nowrap;transition:background .15s,transform .1s}
+.chips input:checked+span{background:var(--violet);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--pink);outline-offset:2px}
+.chips label:active span{transform:scale(.95)}
+select,input[type=number],input[type=search],input[type=text]{width:100%;min-height:48px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 130px}
+input[type=range]{width:100%;accent-color:var(--pink);height:44px}
+.val{font-family:Unbounded,sans-serif;font-weight:600}
+details.more{border-top:2px dashed var(--line);padding-top:16px}
+details.more summary{cursor:pointer;font-weight:700;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"＋";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--chip)}
+details.more[open] summary::before{content:"－"}
+.moreg{display:grid;gap:22px;margin-top:12px}
+.stay{display:none;margin-top:12px}.stay.on{display:block}
+.go{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
+@media(max-width:700px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:20px}
+ .chips.many{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:8px;margin-right:calc(-1*clamp(16px,3vw,32px));padding-right:16px;scrollbar-width:none}
+ .chips.many::-webkit-scrollbar{display:none}
+ .go{display:none}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+
+/* dock */
+.dock{display:none}
+@media(max-width:700px){.dock{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}.dock .btn{flex:1}.dock .btn.ink{flex:0 0 auto}}
+
+/* plan */
+.out{padding:36px 0 6px;scroll-margin-top:12px}
+.out h2{font-size:clamp(24px,3.6vw,36px);margin-bottom:6px}
+.sum{color:var(--mute);max-width:72ch;margin:0 0 18px}
+.tl{list-style:none;padding:0;margin:0 0 8px 8px;border-left:4px solid transparent;border-image:linear-gradient(var(--pink),var(--violet),var(--sky)) 1}
+.tl>li{position:relative;padding:0 0 22px 22px}
+.tl>li::before{content:"";position:absolute;left:-12px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--pink);border:4px solid var(--bg)}
+.tl>li.locked::before{background:var(--lime)}
+.slot{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.slot .t{font-family:Unbounded,sans-serif;font-weight:600}
+.slot .lbl{font-size:14px;font-weight:700;background:var(--chip);padding:2px 10px;border-radius:999px}
+.tl .card{max-width:640px}
+.sacts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+.mini.on{background:var(--lime);border-color:var(--lime);color:#1e1033}
+.mini:disabled{opacity:.45;cursor:not-allowed}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}
+.note{background:var(--chip);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.quest{margin-top:20px;border-radius:20px;padding:16px 18px;background:linear-gradient(120deg,#ffe36e,#ff9f1c);color:#1e1033;display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:680px}
+.quest p{margin:0;flex:1 1 220px}
+.quest b{font-family:Unbounded,sans-serif;font-weight:600;display:block;font-size:14px;margin-bottom:2px}
+.quest .mini{background:#fff;border-color:#fff;color:#1e1033}
+
+/* cards */
+.sec{margin:30px 0 12px;font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c,var(--violet));border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.c-eat{--c:var(--orange)}.c-cafe{--c:var(--sky)}.c-night{--c:var(--pink)}.c-act{--c:var(--violet)}.c-outdoor{--c:#4ade80}.c-culture{--c:#facc15}.c-stay{--c:#f472b6}
+.chead{display:flex;gap:10px;align-items:flex-start}
+.chead h3{font-size:16px;font-weight:600;flex:1;padding-top:6px}
+.cemo{font-size:24px;line-height:1;padding-top:4px}
+.heart{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--chip);font-size:19px;cursor:pointer}
+.heart.pop{animation:pop .35s}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip)}
+.tag.g{background:var(--ok)}
+.card p{margin:0;font-size:15px}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:4px;font-size:15px;font-weight:700}
+.links a{text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.links a:hover{text-decoration:underline}
+
+/* spinner */
+.spin{padding:34px 0 10px}
+.spinbox{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(16px,3vw,28px);box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center}
+.spin h2{font-size:clamp(22px,3.2vw,30px);margin-bottom:6px}
+.wheel{min-height:150px;border-radius:22px;display:grid;place-items:center;text-align:center;padding:16px;background:conic-gradient(from 0deg,#ff4d93,#a77bff,#3ec6ff,#c6f432,#ff9f1c,#ff4d93);color:#1e1033}
+.wheel div{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 18px;font-family:Unbounded,sans-serif;font-weight:600;font-size:clamp(18px,3vw,24px);min-width:70%;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.wheel.go div{animation:shake .12s linear infinite}
+@keyframes shake{50%{transform:translateX(3px) rotate(1deg)}}
+@media(max-width:700px){.spinbox{grid-template-columns:minmax(0,1fr)}}
+
+/* browse + events */
+.browse{padding:30px 0 16px}
+.browse h2{font-size:clamp(22px,3.2vw,30px);margin-bottom:12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:42px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--violet);color:#fff;border-color:var(--violet)}
+.ev{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ev li{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sky);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.ev .d{font-family:Unbounded,sans-serif;font-weight:600;font-size:14px}
+@media(max-width:520px){.ev li{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* fx */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;z-index:70;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(min-width:701px){.toast{bottom:28px}}
 </style>
 </head>
 <body>
 
-<style>
-.hero{background:var(--sun);color:var(--sunink);position:relative;padding:28px 0 120px;overflow:hidden}
-.hero h1{font-size:clamp(30px,5vw,50px);font-weight:800}
-.hero .am{font-family:"Noto Sans Ethiopic",sans-serif;font-weight:800;font-size:clamp(18px,2.6vw,24px);display:block;margin-bottom:6px}
-.hero p{max-width:62ch;margin:12px 0 0;font-size:17px}
-.sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
-.fast{display:none;margin-top:14px;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;max-width:62ch;font-size:15px}
-.fast.on{display:block}
-</style>
 <header class="hero">
+  <div class="floaties" aria-hidden="true">
+    <span style="right:6%;top:22%">🛼</span>
+    <span class="h" style="right:20%;top:56%;animation-delay:-1s">🍕</span>
+    <span style="right:30%;top:14%;animation-delay:-2s">🎉</span>
+    <span class="h" style="right:3%;top:62%;animation-delay:-3s">🏎️</span>
+    <span class="h" style="right:42%;top:66%;animation-delay:-1.5s">🍹</span>
+    <span class="h" style="right:14%;top:8%;animation-delay:-2.5s">🎳</span>
+  </div>
+  <div class="blob" style="width:260px;height:260px;background:#c6f432;left:-80px;bottom:-120px"></div>
+  <div class="blob" style="width:200px;height:200px;background:#3ec6ff;right:-60px;top:-80px"></div>
   <div class="wrap">
-    <span class="am">ዛሬ ምን እንስራ?</span>
-    <h1>What should we do in Addis?</h1>
-    <p>Real places, researched: restaurants, lounges, go-karts, pools, parks, museums, hotels and this month's events. Fill it in, or just hit the dice if nobody can decide.</p>
+    <div class="top"><span class="logo">addis<b>fun</b> 🎲</span><button class="themebtn" id="theme" type="button" aria-label="Switch light or dark mode">🌙</button></div>
+    <h1>What are we doing <span>today?</span></h1>
+    <p>Go-karts, laser tag, rooftops, burgers, pools and the best drinks spots in Addis. Pick a vibe, fill the ticket, or just roll the dice.</p>
     <div class="fast" id="fastNote"></div>
   </div>
-  <svg class="sky" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#1d3b25"/></linearGradient></defs>
-    <circle cx="1040" cy="58" r="34" fill="#fff4c2" opacity=".9"/>
-    <path d="M0 95 C150 50 260 70 380 60 S620 30 760 62 1000 40 1200 70 V150 H0Z" fill="url(#hill)" opacity=".55"/>
-    <g fill="#1b1410" opacity=".85">
-      <rect x="90" y="88" width="34" height="62"/><rect x="130" y="70" width="26" height="80"/><rect x="162" y="96" width="40" height="54"/>
-      <rect x="300" y="60" width="22" height="90"/><rect x="326" y="80" width="38" height="70"/><path d="M372 150V78l18-14 18 14v72z"/>
-      <rect x="520" y="74" width="30" height="76"/><rect x="556" y="52" width="24" height="98"/><rect x="586" y="90" width="44" height="60"/>
-      <rect x="760" y="84" width="36" height="66"/><rect x="802" y="64" width="28" height="86"/><path d="M842 150v-60h40v60z"/>
-      <rect x="960" y="92" width="50" height="58"/><rect x="1016" y="76" width="26" height="74"/><rect x="1100" y="88" width="40" height="62"/>
-    </g>
-    <path d="M0 132 H1200 V150 H0Z" fill="#c92a22"/>
-  </svg>
 </header>
 
-<style>
-.ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-top:-96px;position:relative;box-shadow:0 20px 50px -30px rgba(40,20,0,.45);padding:clamp(18px,3vw,34px)}
-.dice{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--chip);border-radius:18px;padding:16px 18px;margin-bottom:26px}
-.dice p{margin:0;flex:1 1 240px}
-.dice b{font-family:Unbounded,sans-serif;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
-.full{grid-column:1/-1}
-fieldset{border:0;padding:0;margin:0}
-legend,.lab{font-weight:600;margin-bottom:8px;display:block}
-.hint{color:var(--mute);font-size:14px;font-weight:400}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{position:relative}
-.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.chips span{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;background:var(--chip);border:1.5px solid transparent;font-size:15px;cursor:pointer;user-select:none}
-.chips input:checked+span{background:var(--ink);color:var(--bg)}
-.chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
-select,input[type=number],input[type=search]{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-.row>*{flex:1 1 140px}
-input[type=range]{width:100%;accent-color:var(--red);height:44px}
-.val{font-family:Unbounded,sans-serif;font-weight:600;white-space:nowrap}
-.stay{display:none;margin-top:12px}.stay.on{display:block}
-.go{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
-.btn{min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:Unbounded,sans-serif;font-weight:600;font-size:16px;cursor:pointer}
-.btn.ink{background:var(--ink);color:var(--bg)}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-family:Inter,sans-serif}
-@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
-</style>
 <main class="wrap">
-<form class="ticket" id="f" autocomplete="off">
-  <div class="dice">
-    <p><b>Nobody knows what to do?</b><br><span class="hint">It picks a whole day for you from real places near your start point. Shuffle as many times as you like.</span></p>
-    <button class="btn ink" type="button" id="diceBtn">Roll the dice</button>
-  </div>
-  <div class="grid">
-    <fieldset>
-      <legend>Who's going?</legend>
-      <div class="row">
-        <label><span class="hint">People</span><input type="number" id="people" min="1" max="60" value="5"></label>
-        <label><span class="hint">Occasion</span>
-          <select id="occasion"><option>Friends hangout</option><option>Birthday</option><option>Date</option><option>Family day</option><option>Solo day out</option><option>Work team outing</option></select></label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>When?</legend>
-      <div class="row">
-        <label><span class="hint">Day</span><select id="day"><option value="0">Today</option><option value="1">Tomorrow</option><option value="sat">This Saturday</option><option value="sun">This Sunday</option></select></label>
-        <label><span class="hint">Time</span><select id="time"><option>Full day</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Late night</option></select></label>
-      </div>
-    </fieldset>
+  <p class="vlabel">Pick a vibe ✨ one tap plans it</p>
+  <div class="vibes" id="vibes"></div>
 
-    <fieldset>
-      <legend>Starting from</legend>
-      <select id="area"></select>
-      <label class="lab" style="margin-top:14px">Max distance <span class="val" id="kmv">8 km</span></label>
-      <input type="range" id="km" min="2" max="30" value="8">
-    </fieldset>
-    <fieldset>
-      <legend>Budget per person</legend>
-      <div class="val" style="font-size:26px" id="budv"></div>
-      <input type="range" id="budget" min="1" max="4" step="1" value="2">
-      <span class="hint">For food, drinks and activities. Hotels are separate.</span>
-    </fieldset>
+  <form class="ticket" id="f" autocomplete="off">
+    <div class="dice" id="diceBox">
+      <p><b>Nobody can decide?</b><br><span class="hint">Roll for a whole surprise day near you. Roll again as many times as you like.</span></p>
+      <button class="btn ink" type="button" id="diceBtn"><span class="die">🎲</span> Roll the dice</button>
+    </div>
+    <div class="grid">
+      <fieldset>
+        <legend>Who's going?</legend>
+        <div class="row">
+          <label><span class="hint">People</span><input type="number" id="people" min="1" max="60" value="5" inputmode="numeric"></label>
+          <label><span class="hint">Occasion</span>
+            <select id="occasion"><option>Friends hangout</option><option>Birthday</option><option>Date</option><option>Family day</option><option>Solo day out</option><option>Work team outing</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>When?</legend>
+        <div class="row">
+          <label><span class="hint">Day</span><select id="day"><option value="0">Today</option><option value="1">Tomorrow</option><option value="sat">This Saturday</option><option value="sun">This Sunday</option></select></label>
+          <label><span class="hint">Time</span><select id="time"><option>Full day</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Late night</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Starting from 📍</legend>
+        <select id="area" aria-label="Starting area"></select>
+        <label class="lab" for="km" style="margin-top:14px">Max distance <span class="val" id="kmv">8 km</span></label>
+        <input type="range" id="km" min="2" max="30" value="8">
+      </fieldset>
+      <fieldset>
+        <legend>Budget per person</legend>
+        <div class="val" style="font-size:20px" id="budv"></div>
+        <input type="range" id="budget" min="1" max="4" step="1" value="2" aria-label="Budget per person">
+        <span class="hint">Food, drinks and activities. Hotels are separate.</span>
+      </fieldset>
 
-    <fieldset class="full">
-      <legend>Fasting? <span class="hint">(ጾም)</span></legend>
-      <div class="chips">
-        <label><input type="radio" name="fasting" value="fast"><span>Fasting only</span></label>
-        <label><input type="radio" name="fasting" value="none" checked><span>Non-fasting</span></label>
-        <label><input type="radio" name="fasting" value="mixed"><span>Mixed — need both</span></label>
-      </div>
-    </fieldset>
+      <fieldset class="full">
+        <legend>Food mood <span class="hint">leave empty for anything</span></legend>
+        <div class="chips many" id="cuisine"></div>
+      </fieldset>
+      <fieldset class="full">
+        <legend>Activities <span class="hint">leave empty for a mix</span></legend>
+        <div class="chips many" id="acts"></div>
+      </fieldset>
+      <fieldset class="full">
+        <legend>Drinks</legend>
+        <div class="chips">
+          <label><input type="radio" name="drinks" value="no" checked><span>🧃 No alcohol</span></label>
+          <label><input type="radio" name="drinks" value="coffee"><span>☕ Coffee &amp; juice</span></label>
+          <label><input type="radio" name="drinks" value="some"><span>🍹 A few drinks</span></label>
+          <label><input type="radio" name="drinks" value="night"><span>🪩 Full night out</span></label>
+        </div>
+      </fieldset>
 
-    <fieldset class="full">
-      <legend>Food you're in the mood for <span class="hint">leave empty for anything</span></legend>
-      <div class="chips" id="cuisine"></div>
-    </fieldset>
-
-    <fieldset class="full">
-      <legend>Drinks</legend>
-      <div class="chips">
-        <label><input type="radio" name="drinks" value="no" checked><span>No alcohol</span></label>
-        <label><input type="radio" name="drinks" value="coffee"><span>Coffee &amp; juice spots</span></label>
-        <label><input type="radio" name="drinks" value="some"><span>Some drinks</span></label>
-        <label><input type="radio" name="drinks" value="night"><span>Full night out</span></label>
-      </div>
-    </fieldset>
-
-    <fieldset class="full">
-      <legend>Activities <span class="hint">leave empty for a mix</span></legend>
-      <div class="chips" id="acts"></div>
-    </fieldset>
-
-    <fieldset class="full">
-      <legend>Extras</legend>
-      <div class="chips">
-        <label><input type="checkbox" id="kids"><span>Kids coming</span></label>
-        <label><input type="checkbox" id="stayck"><span>Stay the night</span></label>
-      </div>
-      <div class="stay" id="stay"><label><span class="hint">Hotel level</span>
-        <select id="hotel"><option value="1">Budget-friendly</option><option value="2" selected>Mid-range</option><option value="3">Upscale</option><option value="4">Luxury</option><option value="5">Fun / adventure stay</option></select></label></div>
-    </fieldset>
-  </div>
-  <div class="go">
-    <button class="btn" id="goBtn" type="submit">Plan our day</button>
-    <span class="hint" id="status" role="status"></span>
-  </div>
-</form>
+      <details class="more full" id="more">
+        <summary>More options: fasting, kids, stay the night</summary>
+        <div class="moreg">
+          <fieldset>
+            <legend>Fasting?</legend>
+            <div class="chips">
+              <label><input type="radio" name="fasting" value="fast"><span>🥗 Fasting only</span></label>
+              <label><input type="radio" name="fasting" value="none" checked><span>🍗 Non-fasting</span></label>
+              <label><input type="radio" name="fasting" value="mixed"><span>🤝 Mixed group</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Extras</legend>
+            <div class="chips">
+              <label><input type="checkbox" id="kids"><span>🧒 Kids coming</span></label>
+              <label><input type="checkbox" id="stayck"><span>🛏️ Stay the night</span></label>
+            </div>
+            <div class="stay" id="stay"><label><span class="hint">Hotel level</span>
+              <select id="hotel"><option value="1">Budget-friendly</option><option value="2" selected>Mid-range</option><option value="3">Upscale</option><option value="4">Luxury</option><option value="5">Glamping / adventure</option></select></label></div>
+          </fieldset>
+        </div>
+      </details>
+    </div>
+    <div class="go">
+      <button class="btn" id="goBtn" type="submit">✨ Plan our day</button>
+    </div>
+  </form>
 </main>
 
-<style>
-.out{padding:40px 0 10px}
-.out h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:6px}
-.sum{color:var(--mute);max-width:70ch;margin:0 0 22px}
-.tl{list-style:none;padding:0;margin:0 0 20px 8px;border-left:3px solid var(--sun)}
-.tl li{position:relative;padding:0 0 22px 22px}
-.tl li::before{content:"";position:absolute;left:-10px;top:5px;width:17px;height:17px;border-radius:50%;background:var(--red);border:3px solid var(--bg)}
-.tl .t{font-family:Unbounded,sans-serif;font-weight:600;white-space:nowrap;display:block;margin-bottom:6px}
-.sec{margin:30px 0 12px;font-size:22px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.tl .card{max-width:620px}
-.card h3{font-size:17px;font-weight:600}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
-.tag.g{background:var(--ok)}
-.card p{margin:0;font-size:15px}
-.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:4px;font-size:15px;font-weight:600}
-.links a{text-decoration:none}.links a:hover{text-decoration:underline}
-.note{background:var(--chip);border-radius:14px;padding:12px 16px;margin:14px 0;font-size:15px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.msg{white-space:pre-wrap;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;display:none}
-.msg.on{display:block}
-</style>
 <section class="wrap out" id="out" aria-live="polite"></section>
 
-<style>
-.browse{padding:30px 0 20px}
-.browse h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:12px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-.tabs button{flex:none;min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ev{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.ev li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
-.ev .d{font-family:Unbounded,sans-serif;font-weight:600;font-size:14px}
-@media(max-width:520px){.ev li{grid-template-columns:minmax(0,1fr)}}
-</style>
+<section class="wrap spin">
+  <div class="spinbox">
+    <div>
+      <h2>Who's…? 🎡</h2>
+      <p class="sum" style="margin-bottom:12px">Put in your crew and let fate decide.</p>
+      <label><span class="hint">Names, separated by commas</span><input type="text" id="names" placeholder="Hana, Abel, Sara, Yonas"></label>
+      <div class="chips" id="roles" style="margin:12px 0"></div>
+      <button class="btn" type="button" id="spinBtn">🎡 Spin</button>
+    </div>
+    <div class="wheel" id="wheel" aria-live="polite"><div>?</div></div>
+  </div>
+</section>
+
 <section class="wrap browse">
-  <h2>Happening soon in Addis</h2>
+  <h2>Happening soon 📅</h2>
   <ul class="ev" id="events"></ul>
   <h3 class="sec">Every week</h3>
   <ul class="ev" id="weekly"></ul>
 </section>
 
 <section class="wrap browse">
-  <h2>Browse every place</h2>
+  <h2>Browse every place 🔎</h2>
   <div class="tabs" id="tabs"></div>
   <input type="search" id="q" placeholder="Search a name, area or thing to do" aria-label="Search places" style="margin-bottom:14px">
   <div class="cards" id="all"></div>
 </section>
 
 <footer class="wrap" style="padding:20px max(4vw,16px) 40px;color:var(--mute);font-size:13px">
-  <p>Researched December 2026 from TripAdvisor, Lonely Planet, Wanderlog, hotel sites, Addis Fortune, The Reporter, The Rio Times events guide, LinkUp Addis and TikTok posts. Prices from posts and listings change fast, so check before you go. "Watch on TikTok" opens a TikTok search for that place.</p>
+  <p>Researched December 2026 from TripAdvisor, Lonely Planet, Wanderlog, hotel sites, Addis Fortune, The Reporter, The Rio Times events guide, LinkUp Addis and TikTok posts. Prices change fast, so check before you go. "TikTok" opens a TikTok search for that place.</p>
   <p>Distances are straight-line estimates from your start area, plus about a third for roads.</p>
 </footer>
+
+<div class="dock">
+  <button class="btn ink" type="button" id="dockDice" aria-label="Roll the dice"><span class="die">🎲</span></button>
+  <button class="btn" type="button" id="dockGo">✨ Plan our day</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 {
@@ -326,6 +426,8 @@ const P=[
 ["The Coffee Collection","cafe",["coffee","aesthetic"],"Bole Medhanialem",2,null,false,"Coffee in Bole.","Mid-range",null,1],
 ["Chaka Coffee","cafe",["coffee"],"Bole Medhanialem",1,null,false,"Coffee in Bole.","Cheap",null,1],
 ["Atmosphere","night",["lounge","music","dance"],"Bole Medhanialem",3,null,true,"Bole lounge that also hosts events.","Pricier","https://t.me/s/LinkUpAddis/11290",1],
+["Guaro","night",["drinks","lounge","music"],null,2,null,true,"One of the crew's favourite drinks spots. Good music, good energy.","Mid-range",null,1],
+["Sello","night",["drinks","lounge","music"],null,2,null,true,"Another go-to for drinks with friends.","Mid-range",null,1],
 ["Haile's Mojito","night",["lounge","drinks"],null,2,null,true,"Your go-to for drinks.","Mid-range",null,1],
 ["Gast Mall: game zone","act",["games","arcade","laser","escape","climb","trampoline","maze","kids"],"CMC",2,null,false,"12 floors of fun on CMC Road, across from St. Michael Church: laser tag, escape rooms, wall climbing, an infinity mirror maze, trampolines and arcade games. Grab boba tea between rounds.","Pay per game with tokens","https://addisfortune.news/game-zones-broaden-entertainment-opportunities",1],
 ["Gast Cinema","act",["cinema","rooftop"],"CMC",2,null,false,"Dolby 3D and Atmos sound with reclining seats, VIP halls, private 20-seat rooms and a rooftop cinema on the 10th floor. Open about 9am–9pm.","Mid-range","https://hulunem.com/place/ethiopia/addis-ababa/addis-ababa/gast-cinema/",1],
@@ -352,70 +454,124 @@ const EVENTS=[
 ["2026-12-31","2027-01-01","New Year's Eve open-air party, 8pm","AICC parking lot (Majesty Promotion)","Tickets sold, price not listed"],
 ["2027-01-06","2027-01-07","Genna (Ethiopian Christmas). The fast ends after the night service on the 6th","Churches citywide; public holiday on the 7th",""],
 ["2027-01-19","2027-01-19","Timket (Epiphany)","Processions citywide",""]];
-const WEEKLY=[["Every night","Live traditional music and dance from 8pm","2000 Habesha Cultural Restaurant"],["Mondays","Arabian Nights","Flirt Lounge, Bole"],["Wednesdays","Midweek Escape: kizomba and kompa practice, then an AfroLatin dance social","Kaleb Hotel, Cameroon Street"],["Thursdays","Afro-jazz night","African Jazz Village, Ghion Hotel"],["Fri, Sat, Mon","Busiest azmari and Ethio-jazz nights","Fendika, Kazanchis"],["Monthly","Electronic DJ party with sunset views (Unusual DJs)","Face of Addis"]];
+const WEEKLY=[["Mondays","Arabian Nights","Flirt Lounge, Bole"],["Wednesdays","Midweek Escape: kizomba and kompa practice, then an AfroLatin dance social","Kaleb Hotel, Cameroon Street"],["Thursdays","Afro-jazz night","African Jazz Village, Ghion Hotel"],["Fri, Sat, Mon","Busiest azmari and Ethio-jazz nights","Fendika, Kazanchis"],["Monthly","Electronic DJ party with sunset views (Unusual DJs)","Face of Addis"]];
 
-const CUIS=[["ethiopian","Ethiopian"],["italian","Italian"],["pizza","Pizza"],["chinese","Chinese"],["indian","Indian"],["arabic","Arabic / mandi"],["japanese","Sushi"],["burgers","Burgers"],["chicken","Chicken & shawarma"],["noodles","Noodles"],["international","International"],["brunch","Brunch & cafe"]];
-const ACTS=[["kart","Go-karting"],["paintball","Paintball"],["laser","Laser tag"],["escape","Escape room"],["climb","Wall climbing"],["vr","VR games"],["trampoline","Trampoline"],["maze","Mirror maze"],["games","Game zones / arcade"],["bowling","Bowling"],["skate","Roller skating"],["pool","Swimming"],["cinema","Movies"],["adventure","Zipline / adventure"],["horse","Horse riding"],["park","Parks"],["hike","Hiking & views"],["picnic","Picnic"],["museum","Museums"],["art","Art & galleries"],["market","Markets & shopping"],["music","Live music"],["show","Cultural show"],["dance","Dancing"],["rooftop","Rooftops"],["aesthetic","TikTok-pretty cafes"],["spa","Spa"]];
-const TIERS=["","Cheap (under ~500 birr)","Mid-range (~500–1,500 birr)","Pricier (~1,500–4,000 birr)","Splurge (4,000+ birr)"];
 
+const CUIS=[["pizza","🍕 Pizza"],["burgers","🍔 Burgers"],["chicken","🍗 Chicken & shawarma"],["noodles","🍜 Noodles"],["italian","🍝 Italian"],["chinese","🥡 Chinese"],["indian","🍛 Indian"],["arabic","🥙 Arabic / mandi"],["japanese","🍣 Sushi"],["international","🍽️ International"],["brunch","🥞 Brunch & cafe"],["ethiopian","Ethiopian / cultural"]];
+const ACTS=[["kart","🏎️ Go-karting"],["laser","⚡ Laser tag"],["paintball","🎯 Paintball"],["escape","🔐 Escape room"],["climb","🧗 Wall climbing"],["vr","🥽 VR games"],["trampoline","🤸 Trampoline"],["maze","🪞 Mirror maze"],["games","🕹️ Arcade"],["bowling","🎳 Bowling"],["skate","🛼 Roller skating"],["pool","🏊 Swimming"],["cinema","🍿 Movies"],["adventure","🪂 Zipline"],["horse","🐎 Horse riding"],["park","🌳 Parks"],["hike","⛰️ Views & hikes"],["picnic","🧺 Picnic"],["rooftop","🌇 Rooftops"],["aesthetic","📸 Pretty cafes"],["dance","💃 Dancing"],["music","🎶 Live music"],["market","🛍️ Shopping"],["art","🎨 Art"],["museum","🏛️ Museums"],["spa","💆 Spa"],["show","Cultural show"]];
+const TIERS=["","💸 Cheap · under ~500 birr","💵 Mid · ~500–1,500 birr","💰 Pricier · ~1,500–4,000 birr","👑 Splurge · 4,000+ birr"];
+const CATEMO={eat:"🍽️",cafe:"☕",night:"🍹",act:"🎮",outdoor:"🌳",culture:"🏛️",stay:"🛏️"};
+const VIBES=[
+ {e:"⚡",n:"Adrenaline",d:"karts, lasers, climbing",set:{act:["kart","laser","paintball","climb","trampoline","adventure","escape"],time:"Full day",drinks:"no"}},
+ {e:"🪩",n:"Party night",d:"drinks & dancing",set:{act:["dance","music","rooftop"],time:"Evening",drinks:"night",budget:3}},
+ {e:"😎",n:"Chill day",d:"parks, cafes, sun",set:{act:["park","picnic","aesthetic","hike"],time:"Afternoon",drinks:"coffee"}},
+ {e:"💘",n:"Date night",d:"rooftops & movies",set:{act:["rooftop","cinema","aesthetic"],cuis:["italian","japanese","international"],time:"Evening",drinks:"some",budget:3,occasion:"Date",people:2}},
+ {e:"🍔",n:"Food crawl",d:"burgers to ice cream",set:{cuis:["burgers","pizza","chicken","noodles"],act:["market","aesthetic"],time:"Afternoon",drinks:"coffee"}},
+ {e:"🕹️",n:"Game day",d:"arcade, VR, bowling",set:{act:["games","vr","bowling","escape","maze","laser"],time:"Afternoon",drinks:"no"}},
+ {e:"💸",n:"Broke but fun",d:"cheap & cheerful",set:{act:["park","picnic","skate","cinema","hike"],time:"Full day",drinks:"coffee",budget:1}},
+ {e:"🧒",n:"Family day",d:"kid-approved",set:{act:["park","games","pool","trampoline"],time:"Full day",drinks:"no",kids:true,occasion:"Family day"}}];
+const QUESTS=["Group photo where everyone is mid-jump 📸","Order something nobody at the table has tried before","Phones face-down for the whole meal. First to check pays for dessert 😈","Rate every stop out of 10. Loser stop gets roasted in the group chat","Describe the day in exactly 3 emojis at the end","Film a 10-second slow-mo at stop #2","Find something purple and take a photo with it 💜","Blind taste test: swap drinks and guess whose is whose","Rock-paper-scissors tournament. Loser carries the bags","Recreate an old group photo, same poses","Everyone picks one song for the ride. No skipping allowed 🎶","Make a mini TikTok at your favourite stop","Best-dressed vote at the end of the day 👑","Whoever arrives last picks the next stop","Speak only in questions for 5 minutes. First to slip buys the coffee ☕"];
+const ROLES=["pays for coffee ☕","picks the music 🎶","is the photographer 📸","orders for everyone 🍽️","picks the next spot 🧭","does the side quest first 🏆"];
+
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2000)}
+function confetti(n=70){if(RM)return;const box=el("div","confetti");box.setAttribute("aria-hidden","true");const cols=["#ff4d93","#a77bff","#c6f432","#3ec6ff","#ff9f1c"];for(let i=0;i<n;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"vw";s.style.background=cols[i%5];s.style.animationDelay=Math.random()*.4+"s";s.style.animationDuration=1.3+Math.random()*1.3+"s";box.append(s)}document.body.append(box);setTimeout(()=>box.remove(),3200)}
+function diceAnim(){document.querySelectorAll("#diceBtn,#dockDice").forEach(b=>{b.classList.remove("rolling");void b.offsetWidth;b.classList.add("rolling")})}
+
+/* theme */
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+const themeIcon=()=>{$("theme").textContent=isDark()?"☀️":"🌙"};
+{const t=store.get("addistheme",null);if(t)root.dataset.theme=t}
+themeIcon();
+$("theme").onclick=()=>{root.dataset.theme=isDark()?"light":"dark";store.set("addistheme",root.dataset.theme);themeIcon()};
+
+/* form setup */
 $("area").innerHTML=Object.keys(AREAS).map(a=>`<option>${a}</option>`).join("");
 const chip=(n,v,t)=>`<label><input type="checkbox" name="${n}" value="${v}"><span>${t}</span></label>`;
 $("cuisine").innerHTML=CUIS.map(c=>chip("cuis",c[0],c[1])).join("");
 $("acts").innerHTML=ACTS.map(c=>chip("act",c[0],c[1])).join("");
+$("roles").innerHTML=ROLES.map((r,i)=>`<label><input type="radio" name="role" value="${i}"${i?"":" checked"}><span>${r}</span></label>`).join("");
+if(matchMedia("(min-width:701px)").matches)$("more").open=true;
 
 const today=new Date();today.setHours(12,0,0,0);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-{const t=ymd(today);if(t>="2026-11-24"&&t<="2027-01-06"){const n=$("fastNote");n.textContent="Heads up: it's Tsome Nebiyat (the Advent fast) until 6 January, so lots of people are fasting. Every Ethiopian restaurant here has a fasting menu (beyaynetu).";n.classList.add("on")}}
+{const t=ymd(today);if(t>="2026-11-24"&&t<="2027-01-06"){const n=$("fastNote");n.textContent="🥗 Lots of people are fasting until 6 January. Set 'Fasting' under More options if your crew is.";n.classList.add("on")}}
 
 const radio=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||"";
 const multi=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
 const upd=()=>{$("kmv").textContent=$("km").value+" km";$("budv").textContent=TIERS[$("budget").value];$("stay").classList.toggle("on",$("stayck").checked)};
 ["km","budget","stayck"].forEach(i=>$(i).addEventListener("input",upd));
 const IDS=["people","occasion","day","time","area","km","budget","hotel"],CK=["kids","stayck"],RAD=["fasting","drinks"];
-function save(){try{const s={};IDS.forEach(i=>s[i]=$(i).value);CK.forEach(i=>s[i]=$(i).checked);RAD.forEach(n=>s[n]=radio(n));s.cuis=multi("cuis");s.act=multi("act");localStorage.setItem("addisplan2",JSON.stringify(s))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem("addisplan2")||"null");if(!s)return;IDS.forEach(i=>{if(s[i]!=null&&[...($(i).options||[{value:s[i]}])].some(o=>o.value==s[i]||o.text==s[i]))$(i).value=s[i]});CK.forEach(i=>{if(s[i]!=null)$(i).checked=s[i]});
- RAD.forEach(n=>{const el=[...document.querySelectorAll(`input[name=${n}]`)].find(x=>x.value===s[n]);if(el)el.checked=true});
- ["cuis","act"].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(x=>x.checked=(s[n]||[]).includes(x.value)))}catch(e){}}
+function save(){const s={};IDS.forEach(i=>s[i]=$(i).value);CK.forEach(i=>s[i]=$(i).checked);RAD.forEach(n=>s[n]=radio(n));s.cuis=multi("cuis");s.act=multi("act");s.names=$("names").value;store.set("addisplan3",s)}
+function load(){const s=store.get("addisplan3",null);if(!s)return;
+ IDS.forEach(i=>{if(s[i]!=null&&[...($(i).options||[{value:s[i]}])].some(o=>o.value==s[i]||o.text==s[i]))$(i).value=s[i]});
+ CK.forEach(i=>{if(s[i]!=null)$(i).checked=s[i]});
+ RAD.forEach(n=>{const e=[...document.querySelectorAll(`input[name=${n}]`)].find(x=>x.value===s[n]);if(e)e.checked=true});
+ ["cuis","act"].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(x=>x.checked=(s[n]||[]).includes(x.value)));
+ if(s.names)$("names").value=s.names}
 load();upd();
 
+/* favourites */
+const FAV=new Set(store.get("addisfavs",[]));
+
 function km(a,b){const p=PT(a),q=PT(b);if(!p||!q)return null;const R=6371,r=Math.PI/180,dl=(q[0]-p[0])*r,dn=(q[1]-p[1])*r;const h=Math.sin(dl/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dn/2)**2;return Math.max(0.5,Math.round(2*R*Math.asin(Math.sqrt(h))*1.35*10)/10)}
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
 const mapURL=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"")+" Addis Ababa");
 const ttURL=p=>"https://www.tiktok.com/search?q="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"").trim()+" Addis");
 
+function heart(p){
+  const b=el("button","heart");b.type="button";
+  const set=()=>{const on=FAV.has(p.name);b.textContent=on?"❤️":"🤍";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",(on?"Unsave ":"Save ")+p.name)};set();
+  b.onclick=()=>{if(FAV.has(p.name)){FAV.delete(p.name);toast("Removed from saved")}else{FAV.add(p.name);toast("Saved ❤️")}store.set("addisfavs",[...FAV]);set();b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");if(cat==="fav")drawAll()};
+  return b;
+}
 function card(p,from){
-  const c=el("article","card");c.append(el("h3","",p.name));
+  const c=el("article","card c-"+p.cat);
+  const h=el("div","chead");h.append(el("span","cemo",CATEMO[p.cat]||"✨"),el("h3","",p.name),heart(p));c.append(h);
   const m=el("div","meta");
-  m.append(el("span","tag",p.area||"Check map for location"));
+  m.append(el("span","tag","📍 "+(p.area||"Check map")));
   const d=from?km(from,p.area):null;if(d!=null)m.append(el("span","tag","~"+d+" km"));
   m.append(el("span","tag",p.price));
-  if(p.local)m.append(el("span","tag g","Local pick"));
+  if(p.local)m.append(el("span","tag g","⭐ Local pick"));
   if(p.cat==="eat"&&p.fast===true)m.append(el("span","tag g","Fasting menu"));
   c.append(m);c.append(el("p","",p.why));
   const L=el("div","links");
-  const a1=el("a","","Map");a1.href=mapURL(p);a1.target="_blank";a1.rel="noopener";
-  const a2=el("a","","Watch on TikTok");a2.href=ttURL(p);a2.target="_blank";a2.rel="noopener";
+  const a1=el("a","","🗺️ Map");a1.href=mapURL(p);a1.target="_blank";a1.rel="noopener";
+  const a2=el("a","","🎬 TikTok");a2.href=ttURL(p);a2.target="_blank";a2.rel="noopener";
   L.append(a1,a2);
   if(p.src){const a3=el("a","","Source");a3.href=p.src;a3.target="_blank";a3.rel="noopener";L.append(a3)}
   c.append(L);return c;
 }
 
-function prefs(){return{area:$("area").value,max:+$("km").value,tier:+$("budget").value,fast:radio("fasting"),drinks:radio("drinks"),cuis:multi("cuis"),acts:multi("act"),kids:$("kids").checked,stay:$("stayck").checked,hotel:+$("hotel").value,time:$("time").value,day:$("day").value,people:+$("people").value,occasion:$("occasion").value}}
+/* planner */
+function prefs(){return{area:$("area").value,max:+$("km").value,tier:+$("budget").value,fast:radio("fasting"),drinks:radio("drinks"),cuis:multi("cuis"),acts:multi("act"),kids:$("kids").checked,stay:$("stayck").checked,hotel:+$("hotel").value,time:$("time").value,day:$("day").value,people:+$("people").value||1,occasion:$("occasion").value}}
 function dayDate(v){const d=new Date(today);if(v==="1")d.setDate(d.getDate()+1);else if(v==="sat"){d.setDate(d.getDate()+((6-d.getDay()+7)%7))}else if(v==="sun"){d.setDate(d.getDate()+((7-d.getDay())%7))}return d}
+const isCultural=p=>p.tags.includes("show")||p.tags.includes("culture")||(p.tags.includes("ethiopian")&&!p.tags.includes("international"));
+const wantsCulture=s=>s.cuis.includes("ethiopian")||s.acts.includes("show");
+const FAVDRINK=/^(Guaro|Sello)$/;
 
 function fits(p,s,strict){
   if(p.cat==="stay")return false;
+  if((p.cat==="eat"||p.cat==="night")&&isCultural(p)&&!wantsCulture(s))return false;
   const d=km(s.area,p.area);
   if(d!=null&&d>s.max)return false;
   if(p.tier>s.tier)return false;
-  if(s.drinks==="no"&&p.cat==="night")return false;
+  if((s.drinks==="no"||s.drinks==="coffee")&&p.cat==="night")return false;
   if(p.cat==="eat"&&(s.fast==="fast"||s.fast==="mixed")&&p.fast!==true)return false;
   if(p.cat==="eat"&&strict&&s.cuis.length&&!p.tags.some(t=>s.cuis.includes(t)))return false;
   if(p.name==="Unity Park"&&dayDate(s.day).getDay()===1)return false;
   if(s.kids&&p.cat==="night")return false;
   return true;
 }
-const score=(p,s)=>{const d=km(s.area,p.area);let sc=Math.random()*3;if(d==null)sc-=1.5;else sc+=(s.max-d)/s.max*2;if(s.acts.length&&p.tags.some(t=>s.acts.includes(t)))sc+=4;if(s.cuis.length&&p.tags.some(t=>s.cuis.includes(t)))sc+=4;if(s.kids&&p.tags.includes("kids"))sc+=2;return sc};
+const score=(p,s)=>{const d=km(s.area,p.area);let sc=Math.random()*3;
+  if(d==null)sc-=p.local?.3:1.5;else sc+=(s.max-d)/s.max*2;
+  if(p.local)sc+=1;if(FAVDRINK.test(p.name))sc+=2.5;
+  if(s.acts.length&&p.tags.some(t=>s.acts.includes(t)))sc+=4;
+  if(s.cuis.length&&p.tags.some(t=>s.cuis.includes(t)))sc+=4;
+  if(s.kids&&p.tags.includes("kids"))sc+=2;
+  if(FAV.has(p.name))sc+=1;return sc};
 function pick(s,cats,used,surprise,filter){
   let pool=P.filter(p=>cats.includes(p.cat)&&!used.has(p.name)&&fits(p,s,!surprise)&&(!filter||filter(p)));
   if(!pool.length)pool=P.filter(p=>cats.includes(p.cat)&&!used.has(p.name)&&fits(p,{...s,max:99},false)&&(!filter||filter(p)));
@@ -424,86 +580,117 @@ function pick(s,cats,used,surprise,filter){
   const top=pool.slice(0,surprise?6:3);const p=top[Math.floor(Math.random()*top.length)];used.add(p.name);return p;
 }
 const wantAct=s=>p=>!s.acts.length||p.tags.some(t=>s.acts.includes(t));
+function specs(s){
+  const night=s.drinks==="some"||s.drinks==="night",FUN=["act","outdoor","culture"],wa=wantAct(s);
+  const T={
+    "Full day":[["10:00","Morning",["act","outdoor","culture"],wa],["13:00","Lunch",["eat"]],["15:00","Afternoon fun",FUN,wa],["17:30","Sweet break",["cafe"]],["19:30","Dinner",["eat"]],night&&["21:30","Drinks 🍹",["night"]]],
+    "Morning":[["09:00","Kick-off",FUN,wa],["11:30","Coffee",["cafe"]],["13:00","Lunch",["eat"]]],
+    "Afternoon":[["13:00","Lunch",["eat"]],["14:30","Main event",FUN,wa],["17:00","Sweet stop",["cafe"]]],
+    "Evening":[["17:00","Warm-up",FUN,wa],["19:00","Dinner",["eat"]],night?["21:00","Drinks 🍹",["night"]]:["21:00","Dessert",["cafe"]]],
+    "Late night":[["20:00","Late dinner",["eat"],p=>p.tags.includes("rooftop")||p.tags.includes("view")],night?["22:00","Drinks 🍹",["night"]]:["22:00","Late coffee",["cafe"]]]};
+  return (T[s.time]||T["Full day"]).filter(Boolean);
+}
+const pickSlot=(s,sp,used,surprise)=>pick(s,sp[2],used,surprise,sp[3])||pick(s,sp[2],used,surprise);
+const randQuest=(not)=>{let q;do{q=QUESTS[Math.floor(Math.random()*QUESTS.length)]}while(q===not&&QUESTS.length>1);return q};
 
-function buildPlan(surprise){
+function buildPlan(surprise,prev){
   const s=prefs();if(surprise){s.acts=[];s.cuis=[]}
-  const used=new Set(),slots=[];
-  const night=s.drinks==="some"||s.drinks==="night";
-  const add=(t,label,p)=>{if(p)slots.push({t,label,p})};
-  const A=()=>pick(s,["act","outdoor","culture"],used,surprise,wantAct(s))||pick(s,["act","outdoor","culture"],used,surprise);
-  const day=p=>!["night"].includes(p.cat);
-  if(s.time==="Full day"){
-    add("10:00","Morning",pick(s,["outdoor","culture"],used,surprise,wantAct(s))||pick(s,["outdoor","culture"],used,surprise));
-    add("13:00","Lunch",pick(s,["eat"],used,surprise,p=>!p.tags.includes("show")));
-    add("15:00","Afternoon fun",A());
-    add("17:30","Coffee break",pick(s,["cafe"],used,surprise));
-    add("19:30","Dinner",pick(s,["eat"],used,surprise));
-    if(night)add("21:30","Night out",pick(s,["night"],used,surprise));
-  }else if(s.time==="Morning"){
-    add("09:00","Start",pick(s,["outdoor","culture"],used,surprise,wantAct(s))||A());
-    add("11:30","Coffee",pick(s,["cafe"],used,surprise));
-    add("13:00","Lunch",pick(s,["eat"],used,surprise,p=>!p.tags.includes("show")));
-  }else if(s.time==="Afternoon"){
-    add("13:00","Lunch",pick(s,["eat"],used,surprise,p=>!p.tags.includes("show")));
-    add("14:30","Main activity",A());
-    add("17:00","Coffee & chill",pick(s,["cafe"],used,surprise));
-  }else if(s.time==="Evening"){
-    add("17:00","Warm-up",pick(s,["act","cafe"],used,surprise,p=>p.cat==="cafe"||wantAct(s)(p))||pick(s,["cafe"],used,surprise));
-    add("19:00","Dinner",pick(s,["eat"],used,surprise));
-    add("21:00",night?"Night out":"Dessert & coffee",night?pick(s,["night"],used,surprise):pick(s,["cafe"],used,surprise));
-  }else{
-    add("20:00","Dinner & show",pick(s,["eat"],used,surprise,p=>p.tags.includes("show")||p.tags.includes("rooftop"))||pick(s,["eat"],used,surprise));
-    add("22:00",night?"Night out":"Late coffee",night?pick(s,["night"],used,surprise):pick(s,["cafe"],used,surprise));
-  }
-  let hotel=null;
-  if(s.stay){const pool=P.filter(p=>p.cat==="stay"&&p.tier===s.hotel);hotel=pool[Math.floor(Math.random()*pool.length)]||null;if(hotel)slots.push({t:"Night",label:"Sleep at",p:hotel})}
-  return {s,slots,surprise};
+  const used=new Set(),sp=specs(s),slots=[];
+  const kept=i=>prev&&prev.slots.find(o=>o.i===i&&o.locked&&o.spec&&o.spec[1]===sp[i][1]);
+  sp.forEach((x,i)=>{const k=kept(i);if(k)used.add(k.p.name)});
+  sp.forEach((x,i)=>{const k=kept(i);if(k){slots.push(k);return}const p=pickSlot(s,x,used,surprise);if(p)slots.push({i,spec:x,p,locked:false})});
+  if(s.stay){const k=prev&&prev.slots.find(o=>o.i==="h"&&o.locked&&o.p.tier===s.hotel);
+    if(k)slots.push(k);else{const pool=P.filter(p=>p.cat==="stay"&&p.tier===s.hotel);const h=pool[Math.floor(Math.random()*pool.length)];if(h)slots.push({i:"h",spec:null,p:h,locked:false})}}
+  return {s,slots,surprise,quest:randQuest(prev&&prev.quest)};
 }
 
 const out=$("out");let last=null;
 function eventsOn(d){const k=ymd(d);return EVENTS.filter(e=>e[0]<=k&&e[1]>=k&&!e[2].startsWith("Ethiopian National"))}
-function render(plan){
+function swap(i){
+  const x=last.slots[i],used=new Set(last.slots.map(y=>y.p.name));let np;
+  if(x.spec)np=pickSlot(last.s,x.spec,used,last.surprise);
+  else{const pool=P.filter(p=>p.cat==="stay"&&p.tier===last.s.hotel&&!used.has(p.name));np=pool[Math.floor(Math.random()*pool.length)]}
+  if(!np){toast("That's the only match. Try more distance or budget.");return}
+  x.p=np;render(last,false);const li=out.querySelectorAll(".tl>li")[i];if(li)li.classList.add("pop");
+}
+function render(plan,scroll=true){
   last=plan;const {s,slots}=plan;out.replaceChildren();
   const d=dayDate(s.day);
-  out.append(el("h2","",plan.surprise?"Dice says: here's your day":"Your Addis plan"));
-  out.append(el("p","sum",`${s.people} people, ${s.occasion.toLowerCase()}, starting from ${s.area}, ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})}. Budget: ${TIERS[s.tier].toLowerCase()} per person.`));
-  if(s.acts.includes("laser")&&!slots.some(x=>x.p.tags.includes("laser"))){out.append(el("div","note","Laser tag is at Gast Mall in CMC. It's further than your distance limit, so raise the km slider to add it."))}
-  if(d.getDay()===1&&!plan.surprise)out.append(el("div","note","It's a Monday, so Unity Park is closed. It's been left out."));
+  out.append(el("h2","",plan.surprise?"🎲 The dice has spoken":"✨ Your Addis plan"));
+  out.append(el("p","sum",`${s.people} ${s.people==1?"person":"people"} · ${s.occasion} · from ${s.area} · ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})} · ${TIERS[s.tier]}`));
+  if(s.acts.includes("laser")&&!slots.some(x=>x.p.tags.includes("laser")))out.append(el("div","note","⚡ Laser tag is at Gast Mall in CMC. Push the distance slider up to add it."));
+  if(d.getDay()===1&&!plan.surprise)out.append(el("div","note","It's a Monday, so Unity Park is closed and was left out."));
+  if(s.fast!=="none"&&!wantsCulture(s))out.append(el("div","note","🥗 Few non-cultural spots have full fasting menus. Tick 'Ethiopian / cultural' under Food mood for more options."));
   const evs=eventsOn(d);
-  if(evs.length){const n=el("div","note","Also on that day: "+evs.map(e=>`${e[2]} at ${e[3]}`).join("; ")+".");out.append(n)}
-  if(!slots.length){out.append(el("p","sum","Nothing matched. Try a bigger distance or budget, or roll the dice."));return}
-  const ul=el("ul","tl");
-  slots.forEach(x=>{const li=el("li");li.append(el("span","t",`${x.t} · ${x.label}`));li.append(card(x.p,s.area));ul.append(li)});
+  if(evs.length)out.append(el("div","note","📅 Also that day: "+evs.map(e=>`${e[2]} at ${e[3]}`).join("; ")+"."));
+  if(!slots.length){out.append(el("p","sum","Nothing matched. Try a bigger distance or budget, or roll the dice 🎲"));return}
+  const ul=el("ol","tl");
+  slots.forEach((x,i)=>{
+    const li=el("li");if(x.locked)li.classList.add("locked");
+    const top=el("div","slot");top.append(el("span","t",x.spec?x.spec[0]:"Night"),el("span","lbl",x.spec?x.spec[1]:"Sleep at 🛏️"));li.append(top);
+    li.append(card(x.p,s.area));
+    const a=el("div","sacts");
+    const sw=el("button","mini","🔄 Swap");sw.type="button";sw.disabled=x.locked;sw.onclick=()=>swap(i);
+    const lk=el("button","mini"+(x.locked?" on":""),x.locked?"🔒 Locked":"🔓 Lock it");lk.type="button";lk.setAttribute("aria-pressed",x.locked);
+    lk.onclick=()=>{x.locked=!x.locked;render(last,false);if(x.locked)toast("Locked. Shuffle keeps this stop.")};
+    a.append(sw,lk);li.append(a);ul.append(li)});
   out.append(ul);
   const tools=el("div","tools");
-  const b1=el("button","btn",plan.surprise?"Roll again":"Shuffle this plan");b1.type="button";b1.onclick=()=>render(buildPlan(plan.surprise));
-  const b2=el("button","btn ghost","Copy for the group chat");b2.type="button";b2.onclick=async()=>{try{await navigator.clipboard.writeText(toText(plan));b2.textContent="Copied!"}catch(e){msg.textContent=toText(plan);msg.classList.add("on");b2.textContent="Copy it from below"}setTimeout(()=>b2.textContent="Copy for the group chat",1800)};
-  const b3=el("button","btn ghost","Write a hype message (AI)");b3.type="button";b3.onclick=()=>hype(plan,b3);
-  tools.append(b1,b2);if(sample)tools.append(b3);out.append(tools);
-  const msg=el("div","msg");msg.id="msg";out.append(msg);
-  out.scrollIntoView({behavior:"smooth",block:"start"});
+  const b1=el("button","btn",plan.surprise?"🎲 Roll again":"🔀 Shuffle");b1.type="button";b1.onclick=()=>{diceAnim();render(buildPlan(plan.surprise,last),false);confetti(30)};
+  const b2=el("button","btn ghost","📋 Copy for the group chat");b2.type="button";
+  b2.onclick=async()=>{try{await navigator.clipboard.writeText(toText(last));toast("Copied! Paste it in the chat 💬")}catch(e){toast("Couldn't copy. Try Share instead.")}};
+  tools.append(b1,b2);
+  if(navigator.share){const b3=el("button","btn ghost","📤 Share");b3.type="button";b3.onclick=()=>navigator.share({title:"Our Addis plan",text:toText(last)}).catch(()=>{});tools.append(b3)}
+  out.append(tools);
+  out.append(el("p","hint","Tip: lock the stops you love, then shuffle the rest."));
+  const q=el("div","quest");const qp=el("p");qp.append(el("b","","🎯 Side quest"),document.createTextNode(plan.quest));
+  const qb=el("button","mini","New quest");qb.type="button";qb.onclick=()=>{plan.quest=randQuest(plan.quest);qp.lastChild.textContent=plan.quest;q.classList.remove("pop");void q.offsetWidth;q.classList.add("pop")};
+  q.append(qp,qb);out.append(q);
+  if(scroll)out.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
 }
 function toText(plan){
-  const L=["Addis plan for "+dayDate(plan.s.day).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})];
-  plan.slots.forEach(x=>L.push(`${x.t} ${x.label}: ${x.p.name}${x.p.area?" ("+x.p.area+")":""}, ${x.p.price}`));
-  L.push("","Maps:");plan.slots.forEach(x=>L.push(`${x.p.name}: ${mapURL(x.p)}`));
+  const L=["🎉 Addis plan for "+dayDate(plan.s.day).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})];
+  plan.slots.forEach(x=>L.push(`${x.spec?x.spec[0]+" "+x.spec[1]:"Night: sleep at"}: ${x.p.name}${x.p.area?" ("+x.p.area+")":""}, ${x.p.price}`));
+  L.push("","🎯 Side quest: "+plan.quest,"","Maps:");plan.slots.forEach(x=>L.push(`${x.p.name}: ${mapURL(x.p)}`));
   return L.join("\n");
 }
-let sample=null;
-(window.claude&&window.claude.use?window.claude.use("sample"):Promise.resolve(null)).then(s=>{sample=s}).catch(()=>{});
-async function hype(plan,btn){
-  const box=$("msg");
-  if(!sample){box.textContent=toText(plan);box.classList.add("on");return}
-  btn.disabled=true;box.textContent="Writing…";box.classList.add("on");
-  try{
-    const r=await sample(`Write a short, fun group-chat message (max 90 words) inviting friends to this Addis Ababa plan. Mix in a little Amharic naturally (Latin letters and Ge'ez script both fine). Keep every place name exactly as given and don't add any places. Plan:\n${toText(plan)}`,{modelTier:"quick",cache:false,onText:({text})=>{box.textContent=text}});
-    box.textContent=r.text;
-  }catch(e){box.textContent=toText(plan)}finally{btn.disabled=false}
-}
 
-$("f").addEventListener("submit",e=>{e.preventDefault();save();render(buildPlan(false))});
-$("diceBtn").addEventListener("click",()=>{save();render(buildPlan(true))});
+function planNow(surprise){save();if(surprise)diceAnim();render(buildPlan(surprise));confetti(surprise?80:50)}
+$("f").addEventListener("submit",e=>{e.preventDefault();clearVibe();planNow(false)});
+$("diceBtn").addEventListener("click",()=>{clearVibe();planNow(true)});
+$("dockDice").addEventListener("click",()=>{clearVibe();planNow(true)});
+$("dockGo").addEventListener("click",()=>{clearVibe();planNow(false)});
 document.addEventListener("change",save);
+
+/* vibes */
+const vbox=$("vibes");
+function clearVibe(){[...vbox.children].forEach(b=>b.setAttribute("aria-pressed","false"))}
+VIBES.forEach(v=>{const b=el("button","vibe");b.type="button";b.setAttribute("aria-pressed","false");
+  b.append(el("span","e",v.e),el("b","",v.n),el("small","",v.d));
+  b.onclick=()=>{const o=v.set;
+    document.querySelectorAll("input[name=cuis]").forEach(x=>x.checked=(o.cuis||[]).includes(x.value));
+    document.querySelectorAll("input[name=act]").forEach(x=>x.checked=(o.act||[]).includes(x.value));
+    ["time","occasion","people"].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});
+    $("budget").value=o.budget||2;$("kids").checked=!!o.kids;
+    if(!o.occasion&&["Date","Family day"].includes($("occasion").value))$("occasion").value="Friends hangout";
+    const dr=document.querySelector(`input[name=drinks][value=${o.drinks||"no"}]`);if(dr)dr.checked=true;
+    upd();clearVibe();b.setAttribute("aria-pressed","true");planNow(false)};
+  vbox.append(b)});
+
+/* spinner */
+let spinning=false;
+$("spinBtn").onclick=()=>{
+  if(spinning)return;
+  const names=$("names").value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
+  const box=$("wheel"),txt=box.firstChild;
+  if(names.length<2){txt.textContent="Add at least 2 names ✌️";return}
+  save();
+  const role=ROLES[+radio("role")||0],win=names[Math.floor(Math.random()*names.length)];
+  const done=()=>{spinning=false;box.classList.remove("go");txt.textContent=`${win} ${role}!`;confetti(60)};
+  if(RM){done();return}
+  spinning=true;box.classList.add("go");let n=0,delay=50;
+  const tick=()=>{txt.textContent=names[n++%names.length];delay*=1.12;if(delay>380)return done();setTimeout(tick,delay)};tick();
+};
 
 /* events */
 {const t=ymd(today);const up=EVENTS.filter(e=>e[1]>=t);const ul=$("events");
@@ -514,14 +701,14 @@ document.addEventListener("change",save);
  const w=$("weekly");WEEKLY.forEach(x=>{const li=el("li");li.append(el("span","d",x[0]));const b=el("div");b.append(el("strong","",x[1]));b.append(el("div","hint",x[2]));li.append(b);w.append(li)})}
 
 /* browse */
-const CATS=[["all","All"],["eat","Eat"],["cafe","Cafes"],["night","Lounges & music"],["act","Activities"],["outdoor","Parks & markets"],["culture","Museums"],["stay","Hotels"]];
+const CATS=[["all","All"],["fav","❤️ Saved"],["night","🍹 Drinks & lounges"],["act","🎮 Activities"],["eat","🍽️ Eat"],["cafe","☕ Cafes & sweets"],["outdoor","🌳 Parks & markets"],["culture","🏛️ Museums"],["stay","🛏️ Hotels"]];
 let cat="all";
 const tabs=$("tabs");
 CATS.forEach(c=>{const b=el("button","",c[1]);b.type="button";b.setAttribute("aria-pressed",c[0]===cat);b.onclick=()=>{cat=c[0];[...tabs.children].forEach(x=>x.setAttribute("aria-pressed",x===b));drawAll()};tabs.append(b)});
 function drawAll(){const q=$("q").value.trim().toLowerCase();const g=$("all");g.replaceChildren();
- const list=P.filter(p=>(cat==="all"||p.cat===cat)&&(!q||(p.name+" "+(p.area||"")+" "+p.tags.join(" ")+" "+p.why).toLowerCase().includes(q)));
- const a=$("area").value;list.sort((x,y)=>(km(a,x.area)??99)-(km(a,y.area)??99));
- if(!list.length)g.append(el("p","sum","No match."));list.forEach(p=>g.append(card(p,a)))}
+ const list=P.filter(p=>(cat==="all"||(cat==="fav"?FAV.has(p.name):p.cat===cat))&&(!q||(p.name+" "+(p.area||"")+" "+p.tags.join(" ")+" "+p.why).toLowerCase().includes(q)));
+ const a=$("area").value;list.sort((x,y)=>(FAVDRINK.test(y.name)-FAVDRINK.test(x.name))||((km(a,x.area)??99)-(km(a,y.area)??99)));
+ if(!list.length)g.append(el("p","sum",cat==="fav"?"Nothing saved yet. Tap 🤍 on any place to save it.":"No match."));list.forEach(p=>g.append(card(p,a)))}
 $("q").addEventListener("input",drawAll);$("area").addEventListener("change",drawAll);
 drawAll();
 }
