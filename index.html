@@ -48,7 +48,7 @@ a{color:var(--pink)}
 
 /* vibes */
 main.wrap{position:relative;margin-top:-80px;z-index:2}
-.vibes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.vibes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .vibe{background:var(--card);border:2px solid transparent;border-radius:20px;padding:14px;text-align:left;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;transition:transform .15s,border-color .15s}
 .vibe:hover{transform:translateY(-3px)}
 .vibe[aria-pressed=true]{border-color:var(--pink)}
@@ -175,6 +175,39 @@ details.more[open] summary::before{content:"－"}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;z-index:70;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(min-width:701px){.toast{bottom:28px}}
+/* crew */
+.crew{display:grid;gap:10px}
+.person{background:var(--chip);border-radius:18px;padding:10px 12px;display:grid;gap:8px}
+.person .ptop{display:flex;gap:8px;align-items:center}
+.person input[type=text]{min-height:42px;background:var(--card)}
+.person .x{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:15px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{flex:none;min-height:38px;padding:5px 12px;border-radius:999px;border:0;background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.pchips button[aria-pressed=true]{background:var(--violet);color:#fff}
+@media(max-width:700px){.pchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}.pchips::-webkit-scrollbar{display:none}}
+/* what to order */
+.order{margin-top:8px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:10px 14px 12px;max-width:640px}
+.order summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.order ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.order li{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:10px;font-size:15px}
+.order .shr{background:var(--ok);border-radius:12px;padding:8px 10px;margin:8px 0 0;font-size:15px}
+.order .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:420px){.order li{grid-template-columns:minmax(0,1fr);gap:0}}
+/* pills, panels */
+.chipsrow{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}
+.pill{background:var(--chip);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:34px 0 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(16px,3vw,26px);box-shadow:var(--shadow)}
+.panel h2{font-size:clamp(20px,3vw,26px);margin-bottom:10px}
+.big{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(28px,5vw,38px);margin:14px 0 0;color:var(--pink)}
+.plans{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.plans li{display:flex;gap:8px;align-items:center;background:var(--chip);border-radius:14px;padding:8px 10px}
+.plans li span{flex:1;font-size:14px}
+.progress{height:12px;border-radius:999px;background:var(--chip);overflow:hidden;margin:6px 0 14px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--violet));border-radius:999px;transition:width .4s}
+.done{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--chip);font-size:18px;cursor:pointer;filter:grayscale(1);opacity:.55}
+.done[aria-pressed=true]{filter:none;opacity:1;background:var(--ok)}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -237,6 +270,11 @@ details.more[open] summary::before{content:"－"}
       </fieldset>
 
       <fieldset class="full">
+        <legend>Your crew 👯 <span class="hint">optional · add people and what they like to get a "what to order" pick for each person</span></legend>
+        <div class="crew" id="crew"></div>
+        <button class="mini" type="button" id="addP" style="margin-top:10px">＋ Add people</button>
+      </fieldset>
+      <fieldset class="full">
         <legend>Food mood <span class="hint">leave empty for anything</span></legend>
         <div class="chips many" id="cuisine"></div>
       </fieldset>
@@ -255,7 +293,7 @@ details.more[open] summary::before{content:"－"}
       </fieldset>
 
       <details class="more full" id="more">
-        <summary>More options: fasting, kids, stay the night</summary>
+        <summary>More options: fasting, kids, new places only, hotel</summary>
         <div class="moreg">
           <fieldset>
             <legend>Fasting?</legend>
@@ -270,6 +308,7 @@ details.more[open] summary::before{content:"－"}
             <div class="chips">
               <label><input type="checkbox" id="kids"><span>🧒 Kids coming</span></label>
               <label><input type="checkbox" id="stayck"><span>🛏️ Stay the night</span></label>
+              <label><input type="checkbox" id="newonly"><span>✨ Only places we haven't been</span></label>
             </div>
             <div class="stay" id="stay"><label><span class="hint">Hotel level</span>
               <select id="hotel"><option value="1">Budget-friendly</option><option value="2" selected>Mid-range</option><option value="3">Upscale</option><option value="4">Luxury</option><option value="5">Glamping / adventure</option></select></label></div>
@@ -290,11 +329,29 @@ details.more[open] summary::before{content:"－"}
     <div>
       <h2>Who's…? 🎡</h2>
       <p class="sum" style="margin-bottom:12px">Put in your crew and let fate decide.</p>
-      <label><span class="hint">Names, separated by commas</span><input type="text" id="names" placeholder="Hana, Abel, Sara, Yonas"></label>
+      <label><span class="hint">Names, separated by commas</span><input type="text" id="names" placeholder="Leave empty to use your crew"></label>
       <div class="chips" id="roles" style="margin:12px 0"></div>
       <button class="btn" type="button" id="spinBtn">🎡 Spin</button>
     </div>
     <div class="wheel" id="wheel" aria-live="polite"><div>?</div></div>
+  </div>
+</section>
+
+<section class="wrap duo">
+  <div class="panel">
+    <h2>Split the bill 💸</h2>
+    <div class="row">
+      <label><span class="hint">Total bill (birr)</span><input type="number" id="bill" min="0" inputmode="decimal" placeholder="e.g. 4200"></label>
+      <label><span class="hint">People</span><input type="number" id="billn" min="1" value="5" inputmode="numeric"></label>
+    </div>
+    <div class="chips" style="margin-top:12px" id="tips"></div>
+    <div class="big" id="each" aria-live="polite">0 birr</div>
+    <span class="hint" id="eachn">each</span>
+  </div>
+  <div class="panel">
+    <h2>My saved plans 💾</h2>
+    <p class="hint" style="margin:0">Tap "Save plan" under any plan to keep it here.</p>
+    <ul class="plans" id="plans"></ul>
   </div>
 </section>
 
@@ -307,6 +364,8 @@ details.more[open] summary::before{content:"－"}
 
 <section class="wrap browse">
   <h2>Browse every place 🔎</h2>
+  <p class="hint" id="prog" style="margin:0"></p>
+  <div class="progress"><i id="progbar"></i></div>
   <div class="tabs" id="tabs"></div>
   <input type="search" id="q" placeholder="Search a name, area or thing to do" aria-label="Search places" style="margin-bottom:14px">
   <div class="cards" id="all"></div>
@@ -314,6 +373,7 @@ details.more[open] summary::before{content:"－"}
 
 <footer class="wrap" style="padding:20px max(4vw,16px) 40px;color:var(--mute);font-size:13px">
   <p>Researched December 2026 from TripAdvisor, Lonely Planet, Wanderlog, hotel sites, Addis Fortune, The Reporter, The Rio Times events guide, LinkUp Addis and TikTok posts. Prices change fast, so check before you go. "TikTok" opens a TikTok search for that place.</p>
+  <p>Weather from Open-Meteo. "What to order" ideas are based on the type of place, not its exact menu.</p>
   <p>Distances are straight-line estimates from your start area, plus about a third for roads.</p>
 </footer>
 
@@ -465,12 +525,35 @@ const VIBES=[
  {e:"⚡",n:"Adrenaline",d:"karts, lasers, climbing",set:{act:["kart","laser","paintball","climb","trampoline","adventure","escape"],time:"Full day",drinks:"no"}},
  {e:"🪩",n:"Party night",d:"drinks & dancing",set:{act:["dance","music","rooftop"],time:"Evening",drinks:"night",budget:3}},
  {e:"😎",n:"Chill day",d:"parks, cafes, sun",set:{act:["park","picnic","aesthetic","hike"],time:"Afternoon",drinks:"coffee"}},
+ {e:"🧘",n:"Solo day",d:"me-time, my way",set:{act:["aesthetic","art","cinema","spa","hike"],time:"Full day",drinks:"coffee",occasion:"Solo day out",people:1}},
  {e:"💘",n:"Date night",d:"rooftops & movies",set:{act:["rooftop","cinema","aesthetic"],cuis:["italian","japanese","international"],time:"Evening",drinks:"some",budget:3,occasion:"Date",people:2}},
  {e:"🍔",n:"Food crawl",d:"burgers to ice cream",set:{cuis:["burgers","pizza","chicken","noodles"],act:["market","aesthetic"],time:"Afternoon",drinks:"coffee"}},
  {e:"🕹️",n:"Game day",d:"arcade, VR, bowling",set:{act:["games","vr","bowling","escape","maze","laser"],time:"Afternoon",drinks:"no"}},
  {e:"💸",n:"Broke but fun",d:"cheap & cheerful",set:{act:["park","picnic","skate","cinema","hike"],time:"Full day",drinks:"coffee",budget:1}},
- {e:"🧒",n:"Family day",d:"kid-approved",set:{act:["park","games","pool","trampoline"],time:"Full day",drinks:"no",kids:true,occasion:"Family day"}}];
+ {e:"🧒",n:"Family day",d:"kid-approved",set:{act:["park","games","pool","trampoline"],time:"Full day",drinks:"no",kids:true,occasion:"Family day"}},
+ {e:"🌇",n:"Sunset & views",d:"rooftops, golden hour",set:{act:["rooftop","hike"],time:"Evening",drinks:"some"}}];
 const QUESTS=["Group photo where everyone is mid-jump 📸","Order something nobody at the table has tried before","Phones face-down for the whole meal. First to check pays for dessert 😈","Rate every stop out of 10. Loser stop gets roasted in the group chat","Describe the day in exactly 3 emojis at the end","Film a 10-second slow-mo at stop #2","Find something purple and take a photo with it 💜","Blind taste test: swap drinks and guess whose is whose","Rock-paper-scissors tournament. Loser carries the bags","Recreate an old group photo, same poses","Everyone picks one song for the ride. No skipping allowed 🎶","Make a mini TikTok at your favourite stop","Best-dressed vote at the end of the day 👑","Whoever arrives last picks the next stop","Speak only in questions for 5 minutes. First to slip buys the coffee ☕"];
+const SOLOQ=["Take yourself on a coffee date: no phone for the first 15 minutes ☕","Find the prettiest corner of the day and take one perfect photo 📸","Write 3 things you loved about today in your notes app","Order one thing you've never tried before","Sit somewhere with a view and people-watch for 10 minutes","Make a playlist just for today and play it between stops 🎧","Ask a barista for their favourite drink and order it","Buy yourself a small treat. You earned it ✨"];
+const PREFS=[["fast","🥗 Fasting"],["veg","🌱 Veggie"],["spicy","🌶️ Loves spicy"],["mild","🧊 No spicy"],["meat","🥩 Meat lover"],["chicken","🍗 Chicken fan"],["nofish","🐟 No fish"],["sweet","🍰 Sweet tooth"],["light","🪶 Light eater"],["hungry","🦁 Very hungry"],["sober","🧃 No alcohol"]];
+const D=(m,sh,d)=>({m:m.map(x=>x.split("|")),s:sh.map(x=>x.split("|")),d:(d||[]).map(x=>x.split("|"))});
+const DISH={
+ pizza:D(["Margherita pizza|veg light","Beef or pepperoni pizza|meat","BBQ chicken pizza|chicken","Spicy beef pizza|meat spicy","Veggie pizza, no cheese|fast veg","Tuna pizza|fish","Calzone|meat big"],["Garlic bread|fast veg","Large pizza to split|veg"],["Chocolate brownie|sweet"]),
+ burgers:D(["Classic cheeseburger|meat","Double smash burger|meat big","Crispy chicken burger|chicken","Spicy jalapeño burger|meat spicy","Veggie burger|veg","Chicken wrap|chicken light"],["Big basket of fries|fast veg","Onion rings|veg"],["Milkshake|sweet"]),
+ chicken:D(["Grilled half chicken|chicken big","Chicken shawarma wrap|chicken light","Spicy wings|chicken spicy","Fried chicken meal|chicken big","Falafel wrap|fast veg light","Beef shawarma|meat"],["Chicken platter|chicken","Fries to share|fast veg"]),
+ noodles:D(["Beef noodles|meat","Chicken fried noodles|chicken","Spicy chili noodles|meat spicy","Vegetable noodles|fast veg light","Egg fried rice|veg","Noodle soup|meat light"],["Fried rice for the table|veg","Spring rolls|fast veg"],["Fresh fruit smoothie|sweet fast"]),
+ italian:D(["Spaghetti bolognese|meat","Lasagna|meat big","Penne arrabbiata|fast veg spicy","Fettuccine alfredo|veg","Grilled fish fillet|fish light","Steak with vegetables|meat big","Mushroom risotto|veg"],["Bruschetta|fast veg","Mixed salad|fast veg light"],["Tiramisu|sweet"]),
+ chinese:D(["Kung pao chicken|chicken spicy","Sweet and sour chicken|chicken","Beef with broccoli|meat","Stir-fried vegetables|fast veg light","Vegetable mapo tofu|fast veg spicy","Sweet and sour fish|fish"],["Fried rice for the table|veg","Dumplings|meat","Spring rolls|fast veg"]),
+ indian:D(["Butter chicken|chicken","Chicken tikka masala|chicken","Lamb rogan josh|meat spicy","Chana masala|fast veg","Dal tadka|fast veg light","Paneer tikka masala|veg","Chicken biryani|chicken big"],["Garlic naan|veg each","Vegetable biryani|fast veg"],["Mango lassi|sweet"]),
+ arabic:D(["Chicken mandi|chicken big","Lamb mandi|meat big","Shawarma plate|chicken","Mixed grill|meat big","Falafel plate|fast veg light","Fattoush salad|fast veg light"],["Big mandi tray|meat","Hummus and bread|fast veg"],["Kunafa or baklava|sweet"]),
+ japanese:D(["Salmon nigiri|fish","California roll|fish light","Spicy tuna roll|fish spicy","Vegetable maki|fast veg light","Chicken teriyaki|chicken","Tempura|fish"],["Sushi platter|fish","Edamame|fast veg"],["Mochi ice cream|sweet"]),
+ international:D(["Club sandwich|chicken","Grilled chicken plate|chicken","Steak and fries|meat big","Pasta of the day|veg","Caesar salad|chicken light","Veggie wrap|veg light","Fish and chips|fish","Vegetable stir-fry|fast veg light"],["Nachos for the table|veg","Fries to share|fast veg"],["Chocolate cake|sweet"]),
+ brunch:D(["Pancakes with syrup|veg sweet","Avocado toast|fast veg light","Full breakfast|meat big","Eggs any style with toast|veg","Chicken sandwich|chicken","Fruit and granola bowl|veg light"],["Pastry basket|veg"],["Fresh juice|fast sweet"]),
+ ethiopian:D(["Doro wat|chicken spicy","Special tibs|meat","Kitfo|meat","Shiro|fast veg","Misir wat|fast veg spicy","Gomen|fast veg light"],["Beyaynetu fasting platter|fast veg","Combo platter|meat"]),
+ coffee:D(["Macchiato|veg light","Cappuccino|veg","Iced latte|veg","Black coffee|fast light","Fresh juice|fast sweet light","Hot chocolate|veg sweet"],["Pastries for the table|veg"],["Slice of cake|sweet"]),
+ dessert:D(["Ice cream, 2 scoops|veg sweet","Slice of cake|veg sweet","Waffle with toppings|veg sweet big","Brownie|veg sweet","Fresh fruit salad|fast light","Fruit sorbet if they have it|fast sweet"],["Cake to share|veg sweet"]),
+ drinks:D(["Mojito|alc","Signature cocktail|alc","Local beer|alc","Glass of wine|alc light","Virgin mojito|sober","Fresh mocktail|sober","Soft drink or juice|sober fast"],["Wings platter|chicken","Fries basket|fast veg","Nachos|veg"])};
+const MUST={"Tomoca Coffee (Piassa)":"Macchiato at the standing bar, the classic","Galani Coffee":"Ginger-cinnamon latte","Sishu":"A Sishu burger, then ice cream at Embwa Creamery next door","Chanoly Smoothie & Noodle":"Noodles with one of their smoothies","Bait Al Mandi":"A big mandi tray for the table","Castelli Restaurant":"Pasta or steak (no pizza here)","Cold Stone Creamery":"Build your own mix on the cold stone","Haile's Mojito":"A mojito, obviously","Amrogn Chicken (Bole)":"Grilled chicken or shawarma","Amrogn Chicken (4 Kilo)":"Grilled chicken or shawarma","Hotto":"Sushi, the top-rated in town","Little China (Ambassador Mall)":"Noodles","Macha Noodles":"Noodles","Stella Coffee":"Something off the coffee 'passport' menu","Yod Abyssinia Cultural Restaurant":"Beyaynetu or a combo platter during the show","2000 Habesha Cultural Restaurant":"A combo platter during the dinner show","Totot Traditional Restaurant":"Tej (honey wine)","Five Loaves Bistro and Bakery":"Brunch, plus something from the bakery","Tryst Cafe":"Doughnuts and coffee","Mezzeh (Ambassador Mall)":"A spread of mezze to share","Hananeel Pastry":"Pastries and cake","Blue Bird (Ambassador Mall)":"Cakes and pastries"};
+const CPRI=["japanese","indian","arabic","chinese","noodles","italian","pizza","burgers","chicken","ethiopian","brunch","international"];
 const ROLES=["pays for coffee ☕","picks the music 🎶","is the photographer 📸","orders for everyone 🍽️","picks the next spot 🧭","does the side quest first 🏆"];
 
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -504,7 +587,7 @@ const radio=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||"
 const multi=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
 const upd=()=>{$("kmv").textContent=$("km").value+" km";$("budv").textContent=TIERS[$("budget").value];$("stay").classList.toggle("on",$("stayck").checked)};
 ["km","budget","stayck"].forEach(i=>$(i).addEventListener("input",upd));
-const IDS=["people","occasion","day","time","area","km","budget","hotel"],CK=["kids","stayck"],RAD=["fasting","drinks"];
+const IDS=["people","occasion","day","time","area","km","budget","hotel"],CK=["kids","stayck","newonly"],RAD=["fasting","drinks"];
 function save(){const s={};IDS.forEach(i=>s[i]=$(i).value);CK.forEach(i=>s[i]=$(i).checked);RAD.forEach(n=>s[n]=radio(n));s.cuis=multi("cuis");s.act=multi("act");s.names=$("names").value;store.set("addisplan3",s)}
 function load(){const s=store.get("addisplan3",null);if(!s)return;
  IDS.forEach(i=>{if(s[i]!=null&&[...($(i).options||[{value:s[i]}])].some(o=>o.value==s[i]||o.text==s[i]))$(i).value=s[i]});
@@ -516,10 +599,23 @@ load();upd();
 
 /* favourites */
 const FAV=new Set(store.get("addisfavs",[]));
+const DONE=new Set(store.get("addisdone",[]));
+const CREW=store.get("addiscrew",[]).filter(c=>c&&typeof c.n==="string"&&Array.isArray(c.p));
+let PLANS=store.get("addisplans",[]);
+const WX={};
 
 function km(a,b){const p=PT(a),q=PT(b);if(!p||!q)return null;const R=6371,r=Math.PI/180,dl=(q[0]-p[0])*r,dn=(q[1]-p[1])*r;const h=Math.sin(dl/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dn/2)**2;return Math.max(0.5,Math.round(2*R*Math.asin(Math.sqrt(h))*1.35*10)/10)}
 const mapURL=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"")+" Addis Ababa");
 const ttURL=p=>"https://www.tiktok.com/search?q="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"").trim()+" Addis");
+const menuURL=p=>"https://www.google.com/search?q="+encodeURIComponent(p.name.replace(/\(.*?\)/g,"").trim()+" Addis Ababa menu");
+function beenBtn(p){
+  const b=el("button","done","✅");b.type="button";
+  const set=()=>{const on=DONE.has(p.name);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",(on?"Unmark ":"Mark ")+p.name+" as been there");b.title=on?"Been there":"Mark as been there"};set();
+  b.onclick=()=>{if(DONE.has(p.name))DONE.delete(p.name);else{DONE.add(p.name);toast(`Nice! ${DONE.size} places done 🏆`);if(DONE.size%10===0)confetti(90)}
+    store.set("addisdone",[...DONE]);set();prog();if(cat==="done")drawAll()};
+  return b;
+}
+function prog(){const n=P.length;$("prog").textContent=`🏆 You've been to ${DONE.size} of ${n} places. Tap ✅ on a place once you've been.`;$("progbar").style.width=(DONE.size/n*100)+"%"}
 
 function heart(p){
   const b=el("button","heart");b.type="button";
@@ -529,7 +625,7 @@ function heart(p){
 }
 function card(p,from){
   const c=el("article","card c-"+p.cat);
-  const h=el("div","chead");h.append(el("span","cemo",CATEMO[p.cat]||"✨"),el("h3","",p.name),heart(p));c.append(h);
+  const h=el("div","chead");h.append(el("span","cemo",CATEMO[p.cat]||"✨"),el("h3","",p.name),beenBtn(p),heart(p));c.append(h);
   const m=el("div","meta");
   m.append(el("span","tag","📍 "+(p.area||"Check map")));
   const d=from?km(from,p.area):null;if(d!=null)m.append(el("span","tag","~"+d+" km"));
@@ -541,12 +637,20 @@ function card(p,from){
   const a1=el("a","","🗺️ Map");a1.href=mapURL(p);a1.target="_blank";a1.rel="noopener";
   const a2=el("a","","🎬 TikTok");a2.href=ttURL(p);a2.target="_blank";a2.rel="noopener";
   L.append(a1,a2);
+  if(["eat","cafe","night"].includes(p.cat)){const a4=el("a","","📖 Menu");a4.href=menuURL(p);a4.target="_blank";a4.rel="noopener";L.append(a4)}
   if(p.src){const a3=el("a","","Source");a3.href=p.src;a3.target="_blank";a3.rel="noopener";L.append(a3)}
   c.append(L);return c;
 }
 
 /* planner */
-function prefs(){return{area:$("area").value,max:+$("km").value,tier:+$("budget").value,fast:radio("fasting"),drinks:radio("drinks"),cuis:multi("cuis"),acts:multi("act"),kids:$("kids").checked,stay:$("stayck").checked,hotel:+$("hotel").value,time:$("time").value,day:$("day").value,people:+$("people").value||1,occasion:$("occasion").value}}
+function crewList(){return CREW.filter(c=>c.n.trim()||c.p.length).map((c,i)=>({n:c.n.trim()||"Person "+(i+1),p:[...c.p]}))}
+function prefs(){
+  const solo=$("occasion").value==="Solo day out";let crew=crewList();if(solo)crew=crew.slice(0,1);
+  const s={area:$("area").value,max:+$("km").value,tier:+$("budget").value,fast:radio("fasting"),drinks:radio("drinks"),cuis:multi("cuis"),acts:multi("act"),kids:$("kids").checked,stay:$("stayck").checked,hotel:+$("hotel").value,time:$("time").value,day:$("day").value,people:solo?1:(crew.length||Math.max(1,+$("people").value||1)),occasion:$("occasion").value,crew,newonly:$("newonly").checked};
+  if(crew.length){const f=crew.filter(c=>c.p.includes("fast")).length;if(f&&s.fast==="none")s.fast=f===crew.length?"fast":"mixed";
+    if(crew.every(c=>c.p.includes("sober"))&&(s.drinks==="some"||s.drinks==="night"))s.drinks="coffee"}
+  return s}
+const planDate=s=>s.fixed?new Date(s.fixed+"T12:00"):dayDate(s.day);
 function dayDate(v){const d=new Date(today);if(v==="1")d.setDate(d.getDate()+1);else if(v==="sat"){d.setDate(d.getDate()+((6-d.getDay()+7)%7))}else if(v==="sun"){d.setDate(d.getDate()+((7-d.getDay())%7))}return d}
 const isCultural=p=>p.tags.includes("show")||p.tags.includes("culture")||(p.tags.includes("ethiopian")&&!p.tags.includes("international"));
 const wantsCulture=s=>s.cuis.includes("ethiopian")||s.acts.includes("show");
@@ -554,6 +658,7 @@ const FAVDRINK=/^(Guaro|Sello)$/;
 
 function fits(p,s,strict){
   if(p.cat==="stay")return false;
+  if(s.newonly&&DONE.has(p.name))return false;
   if((p.cat==="eat"||p.cat==="night")&&isCultural(p)&&!wantsCulture(s))return false;
   const d=km(s.area,p.area);
   if(d!=null&&d>s.max)return false;
@@ -571,7 +676,10 @@ const score=(p,s)=>{const d=km(s.area,p.area);let sc=Math.random()*3;
   if(s.acts.length&&p.tags.some(t=>s.acts.includes(t)))sc+=4;
   if(s.cuis.length&&p.tags.some(t=>s.cuis.includes(t)))sc+=4;
   if(s.kids&&p.tags.includes("kids"))sc+=2;
-  if(FAV.has(p.name))sc+=1;return sc};
+  if(FAV.has(p.name))sc+=1;
+  if(s.people===1&&p.tags.some(t=>["aesthetic","art","cinema","spa","museum","hike","coffee"].includes(t)))sc+=1.5;
+  const w=WX[ymd(planDate(s))];if(w&&w.rain>=60&&(p.cat==="outdoor"||p.tags.includes("hike")||p.tags.includes("picnic")))sc-=3;
+  return sc};
 function pick(s,cats,used,surprise,filter){
   let pool=P.filter(p=>cats.includes(p.cat)&&!used.has(p.name)&&fits(p,s,!surprise)&&(!filter||filter(p)));
   if(!pool.length)pool=P.filter(p=>cats.includes(p.cat)&&!used.has(p.name)&&fits(p,{...s,max:99},false)&&(!filter||filter(p)));
@@ -590,8 +698,8 @@ function specs(s){
     "Late night":[["20:00","Late dinner",["eat"],p=>p.tags.includes("rooftop")||p.tags.includes("view")],night?["22:00","Drinks 🍹",["night"]]:["22:00","Late coffee",["cafe"]]]};
   return (T[s.time]||T["Full day"]).filter(Boolean);
 }
-const pickSlot=(s,sp,used,surprise)=>pick(s,sp[2],used,surprise,sp[3])||pick(s,sp[2],used,surprise);
-const randQuest=(not)=>{let q;do{q=QUESTS[Math.floor(Math.random()*QUESTS.length)]}while(q===not&&QUESTS.length>1);return q};
+const pickSlot=(s,sp,used,surprise)=>pick(s,sp[2],used,surprise,sp[3])||pick(s,sp[2],used,surprise)||(s.newonly?pick({...s,newonly:false},sp[2],used,surprise):null);
+const randQuest=(not,solo)=>{const L=solo?SOLOQ:QUESTS;let q;do{q=L[Math.floor(Math.random()*L.length)]}while(q===not);return q};
 
 function buildPlan(surprise,prev){
   const s=prefs();if(surprise){s.acts=[];s.cuis=[]}
@@ -601,7 +709,7 @@ function buildPlan(surprise,prev){
   sp.forEach((x,i)=>{const k=kept(i);if(k){slots.push(k);return}const p=pickSlot(s,x,used,surprise);if(p)slots.push({i,spec:x,p,locked:false})});
   if(s.stay){const k=prev&&prev.slots.find(o=>o.i==="h"&&o.locked&&o.p.tier===s.hotel);
     if(k)slots.push(k);else{const pool=P.filter(p=>p.cat==="stay"&&p.tier===s.hotel);const h=pool[Math.floor(Math.random()*pool.length)];if(h)slots.push({i:"h",spec:null,p:h,locked:false})}}
-  return {s,slots,surprise,quest:randQuest(prev&&prev.quest)};
+  return {s,slots,surprise,quest:randQuest(prev&&prev.quest,s.people===1)};
 }
 
 const out=$("out");let last=null;
@@ -611,13 +719,21 @@ function swap(i){
   if(x.spec)np=pickSlot(last.s,x.spec,used,last.surprise);
   else{const pool=P.filter(p=>p.cat==="stay"&&p.tier===last.s.hotel&&!used.has(p.name));np=pool[Math.floor(Math.random()*pool.length)]}
   if(!np){toast("That's the only match. Try more distance or budget.");return}
-  x.p=np;render(last,false);const li=out.querySelectorAll(".tl>li")[i];if(li)li.classList.add("pop");
+  x.p=np;x.order=null;render(last,false);const li=out.querySelectorAll(".tl>li")[i];if(li)li.classList.add("pop");
 }
 function render(plan,scroll=true){
   last=plan;const {s,slots}=plan;out.replaceChildren();
-  const d=dayDate(s.day);
-  out.append(el("h2","",plan.surprise?"🎲 The dice has spoken":"✨ Your Addis plan"));
+  const d=planDate(s),solo=s.people===1;
+  out.append(el("h2","",plan.surprise?"🎲 The dice has spoken":solo?"🧘 Your solo day":"✨ Your Addis plan"));
   out.append(el("p","sum",`${s.people} ${s.people==1?"person":"people"} · ${s.occasion} · from ${s.area} · ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})} · ${TIERS[s.tier]}`));
+  {const row=el("div","chipsrow"),w=WX[ymd(d)];
+   if(w)row.append(el("span","pill",`${wxIcon(w.c)} ${w.hi}° / ${w.lo}° · ${w.rain}% rain`));
+   const [lo,hi]=cost(plan);
+   row.append(el("span","pill",`💰 Rough cost ~${lo.toLocaleString()}–${hi.toLocaleString()} birr each${s.people>1?` · ~${(lo*s.people).toLocaleString()}–${(hi*s.people).toLocaleString()} total`:""}`));
+   if(s.crew.length)row.append(el("span","pill","👯 "+s.crew.map(c=>c.n).join(", ")));
+   out.append(row);
+   if(w&&w.rain>=60)out.append(el("div","note","🌧️ Rain is likely, so indoor spots were picked first. Bring an umbrella."));
+   if(solo)out.append(el("div","note","🧘 Solo mode: picks lean towards cafes, art, movies and spa. Send your plan to a friend so someone knows where you'll be."))}
   if(s.acts.includes("laser")&&!slots.some(x=>x.p.tags.includes("laser")))out.append(el("div","note","⚡ Laser tag is at Gast Mall in CMC. Push the distance slider up to add it."));
   if(d.getDay()===1&&!plan.surprise)out.append(el("div","note","It's a Monday, so Unity Park is closed and was left out."));
   if(s.fast!=="none"&&!wantsCulture(s))out.append(el("div","note","🥗 Few non-cultural spots have full fasting menus. Tick 'Ethiopian / cultural' under Food mood for more options."));
@@ -629,6 +745,7 @@ function render(plan,scroll=true){
     const li=el("li");if(x.locked)li.classList.add("locked");
     const top=el("div","slot");top.append(el("span","t",x.spec?x.spec[0]:"Night"),el("span","lbl",x.spec?x.spec[1]:"Sleep at 🛏️"));li.append(top);
     li.append(card(x.p,s.area));
+    if(["eat","cafe","night"].includes(x.p.cat)){if(!x.order)x.order=makeOrder(x.p,s);li.append(orderBox(x.p,x.order,s))}
     const a=el("div","sacts");
     const sw=el("button","mini","🔄 Swap");sw.type="button";sw.disabled=x.locked;sw.onclick=()=>swap(i);
     const lk=el("button","mini"+(x.locked?" on":""),x.locked?"🔒 Locked":"🔓 Lock it");lk.type="button";lk.setAttribute("aria-pressed",x.locked);
@@ -639,18 +756,19 @@ function render(plan,scroll=true){
   const b1=el("button","btn",plan.surprise?"🎲 Roll again":"🔀 Shuffle");b1.type="button";b1.onclick=()=>{diceAnim();render(buildPlan(plan.surprise,last),false);confetti(30)};
   const b2=el("button","btn ghost","📋 Copy for the group chat");b2.type="button";
   b2.onclick=async()=>{try{await navigator.clipboard.writeText(toText(last));toast("Copied! Paste it in the chat 💬")}catch(e){toast("Couldn't copy. Try Share instead.")}};
-  tools.append(b1,b2);
+  const b4=el("button","btn ghost","💾 Save plan");b4.type="button";b4.onclick=()=>savePlan(last);
+  tools.append(b1,b2,b4);
   if(navigator.share){const b3=el("button","btn ghost","📤 Share");b3.type="button";b3.onclick=()=>navigator.share({title:"Our Addis plan",text:toText(last)}).catch(()=>{});tools.append(b3)}
   out.append(tools);
   out.append(el("p","hint","Tip: lock the stops you love, then shuffle the rest."));
   const q=el("div","quest");const qp=el("p");qp.append(el("b","","🎯 Side quest"),document.createTextNode(plan.quest));
-  const qb=el("button","mini","New quest");qb.type="button";qb.onclick=()=>{plan.quest=randQuest(plan.quest);qp.lastChild.textContent=plan.quest;q.classList.remove("pop");void q.offsetWidth;q.classList.add("pop")};
+  const qb=el("button","mini","New quest");qb.type="button";qb.onclick=()=>{plan.quest=randQuest(plan.quest,solo);qp.lastChild.textContent=plan.quest;q.classList.remove("pop");void q.offsetWidth;q.classList.add("pop")};
   q.append(qp,qb);out.append(q);
   if(scroll)out.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
 }
 function toText(plan){
-  const L=["🎉 Addis plan for "+dayDate(plan.s.day).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})];
-  plan.slots.forEach(x=>L.push(`${x.spec?x.spec[0]+" "+x.spec[1]:"Night: sleep at"}: ${x.p.name}${x.p.area?" ("+x.p.area+")":""}, ${x.p.price}`));
+  const L=[(plan.s.people===1?"🧘 My solo day: ":"🎉 Addis plan for ")+planDate(plan.s).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})];
+  plan.slots.forEach(x=>{L.push(`${x.spec?x.spec[0]+" "+x.spec[1]:"Night: sleep at"}: ${x.p.name}${x.p.area?" ("+x.p.area+")":""}, ${x.p.price}`);if(x.order){x.order.lines.forEach(([a,b])=>L.push(`   • ${a}: ${b}`));if(x.order.share)L.push(`   • To share: ${x.order.share}`)}});
   L.push("","🎯 Side quest: "+plan.quest,"","Maps:");plan.slots.forEach(x=>L.push(`${x.p.name}: ${mapURL(x.p)}`));
   return L.join("\n");
 }
@@ -672,7 +790,7 @@ VIBES.forEach(v=>{const b=el("button","vibe");b.type="button";b.setAttribute("ar
     document.querySelectorAll("input[name=act]").forEach(x=>x.checked=(o.act||[]).includes(x.value));
     ["time","occasion","people"].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});
     $("budget").value=o.budget||2;$("kids").checked=!!o.kids;
-    if(!o.occasion&&["Date","Family day"].includes($("occasion").value))$("occasion").value="Friends hangout";
+    if(!o.occasion&&["Date","Family day","Solo day out"].includes($("occasion").value)){$("occasion").value="Friends hangout";if(!crewList().length&&+$("people").value<3)$("people").value=5}
     const dr=document.querySelector(`input[name=drinks][value=${o.drinks||"no"}]`);if(dr)dr.checked=true;
     upd();clearVibe();b.setAttribute("aria-pressed","true");planNow(false)};
   vbox.append(b)});
@@ -681,7 +799,7 @@ VIBES.forEach(v=>{const b=el("button","vibe");b.type="button";b.setAttribute("ar
 let spinning=false;
 $("spinBtn").onclick=()=>{
   if(spinning)return;
-  const names=$("names").value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
+  let names=$("names").value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);if(names.length<2)names=crewList().map(c=>c.n);
   const box=$("wheel"),txt=box.firstChild;
   if(names.length<2){txt.textContent="Add at least 2 names ✌️";return}
   save();
@@ -701,16 +819,132 @@ $("spinBtn").onclick=()=>{
  const w=$("weekly");WEEKLY.forEach(x=>{const li=el("li");li.append(el("span","d",x[0]));const b=el("div");b.append(el("strong","",x[1]));b.append(el("div","hint",x[2]));li.append(b);w.append(li)})}
 
 /* browse */
-const CATS=[["all","All"],["fav","❤️ Saved"],["night","🍹 Drinks & lounges"],["act","🎮 Activities"],["eat","🍽️ Eat"],["cafe","☕ Cafes & sweets"],["outdoor","🌳 Parks & markets"],["culture","🏛️ Museums"],["stay","🛏️ Hotels"]];
+const CATS=[["all","All"],["fav","❤️ Saved"],["done","✅ Been there"],["night","🍹 Drinks & lounges"],["act","🎮 Activities"],["eat","🍽️ Eat"],["cafe","☕ Cafes & sweets"],["outdoor","🌳 Parks & markets"],["culture","🏛️ Museums"],["stay","🛏️ Hotels"]];
 let cat="all";
 const tabs=$("tabs");
 CATS.forEach(c=>{const b=el("button","",c[1]);b.type="button";b.setAttribute("aria-pressed",c[0]===cat);b.onclick=()=>{cat=c[0];[...tabs.children].forEach(x=>x.setAttribute("aria-pressed",x===b));drawAll()};tabs.append(b)});
 function drawAll(){const q=$("q").value.trim().toLowerCase();const g=$("all");g.replaceChildren();
- const list=P.filter(p=>(cat==="all"||(cat==="fav"?FAV.has(p.name):p.cat===cat))&&(!q||(p.name+" "+(p.area||"")+" "+p.tags.join(" ")+" "+p.why).toLowerCase().includes(q)));
+ const list=P.filter(p=>(cat==="all"||(cat==="fav"?FAV.has(p.name):cat==="done"?DONE.has(p.name):p.cat===cat))&&(!q||(p.name+" "+(p.area||"")+" "+p.tags.join(" ")+" "+p.why).toLowerCase().includes(q)));
  const a=$("area").value;list.sort((x,y)=>(FAVDRINK.test(y.name)-FAVDRINK.test(x.name))||((km(a,x.area)??99)-(km(a,y.area)??99)));
- if(!list.length)g.append(el("p","sum",cat==="fav"?"Nothing saved yet. Tap 🤍 on any place to save it.":"No match."));list.forEach(p=>g.append(card(p,a)))}
+ if(!list.length)g.append(el("p","sum",cat==="fav"?"Nothing saved yet. Tap 🤍 on any place to save it.":cat==="done"?"Nothing ticked yet. Tap ✅ on places you've been.":"No match."));list.forEach(p=>g.append(card(p,a)))}
 $("q").addEventListener("input",drawAll);$("area").addEventListener("change",drawAll);
-drawAll();
+drawAll();prog();
+
+/* what to order */
+function dishKey(p,s){
+  if(p.cat==="night")return "drinks";
+  if(p.cat==="cafe")return (p.tags.includes("icecream")||(p.tags.includes("dessert")&&!p.tags.includes("coffee")))?"dessert":"coffee";
+  const want=s.cuis.find(c=>p.tags.includes(c)&&DISH[c]);if(want)return want;
+  for(const c of CPRI)if(p.tags.includes(c)){if(c==="ethiopian"&&!wantsCulture(s)&&p.tags.includes("international"))continue;return c}
+  return "international";
+}
+function bestDish(list,pr,taken,s,cat){
+  const has=a=>pr.includes(a),night=cat==="night";
+  const sober=has("sober")||s.drinks==="no"||s.drinks==="coffee";
+  const hard=([n,a])=>{const t=a.split(" ");
+    if(!night&&has("fast")&&!t.includes("fast"))return false;
+    if(!night&&has("veg")&&!t.includes("veg")&&!t.includes("fast")&&!t.includes("sweet"))return false;
+    if(has("nofish")&&t.includes("fish"))return false;
+    if(night&&sober&&t.includes("alc"))return false;
+    if(night&&!sober&&t.includes("sober"))return false;
+    return true};
+  let c=list.filter(x=>hard(x)&&!(has("mild")&&x[1].includes("spicy")));
+  if(!c.length)c=list.filter(hard);
+  if(!c.length)return [has("fast")?"Ask for the fasting (vegan) options":has("veg")?"Ask what's vegetarian today":list[0][0],""];
+  const sc=([n,a])=>{const t=a.split(" ");let v=Math.random()*1.5;
+    if(has("spicy")&&t.includes("spicy"))v+=2;if(has("meat")&&t.includes("meat"))v+=2;if(has("chicken")&&t.includes("chicken"))v+=2;
+    if(has("light")&&t.includes("light"))v+=2;if(has("light")&&t.includes("big"))v-=2;if(has("hungry")&&t.includes("big"))v+=2;
+    if(has("sweet")&&t.includes("sweet"))v+=1.5;return v-(taken.get(n)||0)*1.6};
+  return c.map(x=>[x,sc(x)]).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function makeOrder(p,s){
+  const M=DISH[dishKey(p,s)],cat=p.cat,n=s.people,lines=[],base=s.fast==="fast"?["fast"]:[];
+  const two=(pr)=>{const t=new Map(),a=bestDish(M.m,pr,t,s,cat);t.set(a[0],5);const b=bestDish(M.m,pr,t,s,cat);return b[0]!==a[0]?[a[0],b[0]]:[a[0]]};
+  if(s.crew.length){const taken=new Map();
+    s.crew.forEach(c=>{const d=bestDish(M.m,c.p,taken,s,cat);taken.set(d[0],(taken.get(d[0])||0)+1);let t=d[0];
+      if(c.p.includes("sweet")&&M.d.length){const ds=bestDish(M.d,c.p,new Map(),s,cat);if(ds&&ds[1])t+=" + "+ds[0]}
+      lines.push([c.n,t])})}
+  else if(n===1){const [a,b]=two(base);lines.push(["For you",a]);if(b)lines.push(["Or",b])}
+  else if(s.fast==="mixed"){lines.push(["Fasting",two(["fast"]).join(" or ")]);lines.push(["Others",two([]).join(" or ")])}
+  else{const t=new Map(),picks=[];for(let i=0;i<3;i++){const d=bestDish(M.m,base,t,s,cat);if(!picks.includes(d[0]))picks.push(d[0]);t.set(d[0],9)}lines.push(["Good picks",picks.join(" · ")])}
+  let share="";
+  if(n>1&&M.s.length){
+    const prs=s.crew.length?s.crew.flatMap(c=>c.p):(s.fast!=="none"?["fast"]:[]);
+    const pool=M.s.filter(([nm,a])=>!(prs.includes("nofish")&&a.includes("fish"))),out=[];
+    const need=prs.includes("fast")?"fast":prs.includes("veg")?"veg":null;
+    if(need){const f=pool.find(([nm,a])=>a.includes(need)||(need==="veg"&&a.includes("fast")));if(f)out.push(f)}
+    pool.filter(x=>!out.includes(x)).sort(()=>Math.random()-.5).forEach(x=>{if(out.length<2)out.push(x)});
+    share=out.map(([nm,a])=>`${a.includes("each")?n:Math.max(1,Math.ceil(n/3))}× ${nm}`).join(" · ")}
+  return {lines,share,menu:menuURL(p),must:MUST[p.name]||""};
+}
+function orderBox(p,o,s){
+  const box=el("details","order");box.open=true;
+  box.append(el("summary","",p.cat==="night"?"🍹 What to order":p.cat==="cafe"?"☕ What to order":"🍽️ What to order"));
+  if(o.must){const m=el("p","shr");m.append(el("b","","⭐ Known for: "),document.createTextNode(o.must));box.append(m)}
+  const ul=el("ul");o.lines.forEach(([a,b])=>{const li=el("li");li.append(el("b","",a),el("span","",b));ul.append(li)});box.append(ul);
+  if(o.share){const sh=el("p","shr");sh.append(el("b","","🤝 To share: "),document.createTextNode(o.share));box.append(sh)}
+  const f=el("p","fine","Ideas based on what this kind of place usually serves, so check the menu first. ");
+  const a=el("a","","📖 Find the menu");a.href=o.menu;a.target="_blank";a.rel="noopener";f.append(a);
+  if(!s.crew.length&&s.people>1)f.append(document.createTextNode(" · Add your crew above to get a pick for each person."));
+  box.append(f);return box;
+}
+
+/* cost + weather */
+const RANGE=[[0,0],[150,500],[500,1500],[1500,4000],[4000,8000]];
+function cost(plan){let lo=0,hi=0;plan.slots.forEach(x=>{const p=x.p;if(p.cat==="stay"||/^Free/.test(p.price))return;
+  let [a,b]=RANGE[Math.min(p.tier,4)];if(["cafe","outdoor","culture"].includes(p.cat)){a*=.4;b*=.4}lo+=a;hi+=b});
+  return [Math.round(lo/50)*50,Math.round(hi/50)*50]}
+const wxIcon=c=>c<=1?"☀️":c<=3?"⛅":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️";
+fetch("https://api.open-meteo.com/v1/forecast?latitude=9.01&longitude=38.76&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FAddis_Ababa&forecast_days=7")
+  .then(r=>r.json()).then(j=>{const d=j.daily;d.time.forEach((t,i)=>WX[t]={c:d.weather_code[i],hi:Math.round(d.temperature_2m_max[i]),lo:Math.round(d.temperature_2m_min[i]),rain:d.precipitation_probability_max[i]??0});
+  if(last)render(last,false)}).catch(()=>{});
+
+/* crew */
+function saveCrew(){store.set("addiscrew",CREW);const n=crewList().length;if(n){$("people").value=n;$("billn").value=n;split()}}
+function drawCrew(){
+  const box=$("crew");box.replaceChildren();
+  CREW.forEach((c,i)=>{
+    const d=el("div","person"),top=el("div","ptop");
+    const inp=el("input");inp.type="text";inp.value=c.n;inp.placeholder="Name "+(i+1);inp.setAttribute("aria-label","Name of person "+(i+1));
+    inp.oninput=()=>{c.n=inp.value;saveCrew()};
+    const x=el("button","x","✕");x.type="button";x.setAttribute("aria-label","Remove person "+(i+1));x.onclick=()=>{CREW.splice(i,1);saveCrew();drawCrew()};
+    top.append(inp,x);d.append(top);
+    const pc=el("div","pchips");pc.setAttribute("aria-label","Food likes for person "+(i+1));
+    const sync=()=>[...pc.children].forEach((bb,j)=>bb.setAttribute("aria-pressed",c.p.includes(PREFS[j][0])));
+    PREFS.forEach(([k,t])=>{const b=el("button","",t);b.type="button";
+      b.onclick=()=>{c.p=c.p.includes(k)?c.p.filter(z=>z!==k):[...c.p,k];const opp={spicy:"mild",mild:"spicy",light:"hungry",hungry:"light"}[k];
+        if(opp&&c.p.includes(k))c.p=c.p.filter(z=>z!==opp);saveCrew();sync()};pc.append(b)});
+    sync();d.append(pc);box.append(d)});
+  $("addP").textContent=CREW.length?"＋ Add another person":"＋ Add people & their food likes";
+}
+$("addP").onclick=()=>{CREW.push({n:"",p:[]});drawCrew();const ins=$("crew").querySelectorAll("input");ins[ins.length-1].focus()};
+drawCrew();
+
+/* saved plans */
+function savePlan(plan){
+  const s={...plan.s,fixed:ymd(planDate(plan.s))},d=planDate(s);
+  PLANS.unshift({id:Date.now(),title:`${s.people===1?"🧘 Solo day":"🎉 "+s.occasion} · ${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}`,s,quest:plan.quest,slots:plan.slots.map(x=>({i:x.i,name:x.p.name,locked:x.locked}))});
+  PLANS=PLANS.slice(0,12);store.set("addisplans",PLANS);drawPlans();toast("Plan saved 💾 Find it in My saved plans");
+}
+function openPlan(sp){const s=sp.s,sps=specs(s);
+  const slots=sp.slots.map(x=>{const p=P.find(q=>q.name===x.name);if(!p)return null;const spec=x.i==="h"?null:sps[x.i];if(x.i!=="h"&&!spec)return null;return {i:x.i,spec,p,locked:!!x.locked}}).filter(Boolean);
+  render({s,slots,surprise:false,quest:sp.quest})}
+function drawPlans(){const ul=$("plans");ul.replaceChildren();
+  if(!PLANS.length){const li=el("li");li.append(el("span","","No saved plans yet."));ul.append(li);return}
+  PLANS.forEach((sp,k)=>{const li=el("li");li.append(el("span","",`${sp.title} · ${sp.slots.length} stops`));
+    const o=el("button","mini","Open");o.type="button";o.onclick=()=>openPlan(sp);
+    const d=el("button","mini","🗑");d.type="button";d.setAttribute("aria-label","Delete "+sp.title);d.onclick=()=>{PLANS.splice(k,1);store.set("addisplans",PLANS);drawPlans()};
+    li.append(o,d);ul.append(li)})}
+drawPlans();
+
+/* split the bill */
+$("tips").innerHTML=[0,5,10,15].map(t=>`<label><input type="radio" name="tip" value="${t}"${t===10?" checked":""}><span>${t?t+"% tip":"No tip"}</span></label>`).join("");
+function split(){const b=+$("bill").value||0,n=Math.max(1,+$("billn").value||1),t=+radio("tip")||0,tot=b*(1+t/100),each=Math.ceil(tot/n/5)*5;
+  $("each").textContent=each.toLocaleString()+" birr";$("eachn").textContent=b?`each · ${Math.round(tot).toLocaleString()} birr total with tip, rounded up to the nearest 5`:"each"}
+["bill","billn"].forEach(i=>$(i).addEventListener("input",split));
+document.querySelectorAll("input[name=tip]").forEach(x=>x.addEventListener("change",split));
+$("people").addEventListener("input",()=>{$("billn").value=$("people").value;split()});
+$("billn").value=crewList().length||$("people").value;split();
 }
 </script>
 </body>
